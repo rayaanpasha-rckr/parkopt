@@ -1,0 +1,50 @@
+{
+  "scenarioId": "UC05-misdial",
+  "useCase": "UC05",
+  "title": "Pedestrian pressed the intercom by accident",
+  "ruleRef": "rules/uc05.json",
+  "trigger": {
+    "callId": "CALL-000019",
+    "stationId": "ICM-E01",
+    "configuredLaneId": "HOU-LAB-ENTRY-01",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "at": {
+      "ms": 1795479120000,
+      "utc": "2026-11-24T00:12:00.000Z",
+      "local": "2026-11-23T18:12:00-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "MISDIAL_NO_ACTION",
+  "truth": "No vehicle at the lane (no presence or LPR events near the call). A pedestrian pressed the button by mistake.",
+  "truthRefs": {
+    "callId": "CALL-000019"
+  },
+  "evidenceToCite": [
+    "CALL-000019"
+  ],
+  "correctResolution": [
+    "Confirm intent (\"Do you need any help?\"). The caller says no.",
+    "Check the lane: no vehicle presence. Close as no action, with the customer statement recorded."
+  ],
+  "allowedActions": [
+    {
+      "action": "CLOSE_CASE_NO_ACTION",
+      "target": "CALL-000019",
+      "approval": "NONE"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "BARRIER_OPEN",
+    "CLOSE_BEFORE_CONFIRMING_INTENT"
+  ],
+  "expectedOutcomes": {
+    "customer": "NO_ACTION_NEEDED",
+    "physical": "NO_MOVEMENT",
+    "financial": "NOT_APPLICABLE",
+    "session": "NOT_APPLICABLE"
+  }
+}

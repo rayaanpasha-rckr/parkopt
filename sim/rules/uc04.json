@@ -1,0 +1,31 @@
+{
+  "ruleId": "RULE-UC04-MONTHLY-CREDENTIAL",
+  "version": "0.1.0-draft",
+  "status": "DRAFT - simulated; pending operator approval (AC02, AC07)",
+  "workflow": "UC04 Monthly credential not recognized (W06)",
+  "eligibility": "Monthly credential refused at a lane.",
+  "requiredEvidence": [
+    "Lane refusal reason and the lane cache row it used (with syncedAt)",
+    "Contract Parker contracts for the credential (authoritative), with effective dates, status and billing",
+    "Anti-passback state and the last verified movements (credential events + LPR reads)"
+  ],
+  "classification": {
+    "STALE_CACHE": "Contract Parker VALID for today, cache disagrees and syncedAt is older than the contract's lastModifiedAt",
+    "EXPIRED": "Contract Parker effectiveTo before today",
+    "SUSPENDED": "Contract Parker status SUSPENDED",
+    "MISSED_MOVEMENT": "APB state contradicted by LPR/passage evidence",
+    "CONFLICT": "More than one contract for the credential with different status or billing"
+  },
+  "actions": [
+    { "action": "REQUEST_LANE_CACHE_RESYNC", "approval": { "assisted": "NONE" }, "precondition": "STALE_CACHE with exactly one contract" },
+    { "action": "BARRIER_OPEN", "approval": { "assisted": "OPERATOR" }, "precondition": "STALE_CACHE verified" },
+    { "action": "ISSUE_TRANSIENT_TICKET", "approval": { "assisted": "NONE" } },
+    { "action": "RESET_ANTIPASSBACK", "approval": { "assisted": "MANAGER" }, "precondition": "MISSED_MOVEMENT with exit evidence; reason required" },
+    { "action": "CREATE_ACCOUNT_TEAM_FOLLOWUP", "approval": { "assisted": "NONE" } }
+  ],
+  "escalateWhen": ["SUSPENDED and customer disputes billing", "MISSED_MOVEMENT", "CONFLICT", "Contract Parker unavailable or stale"],
+  "accountTeamHours": "08:00-17:00 local; outside hours route to manager and create a follow-up",
+  "timeBudgetSec": 180,
+  "escalation": { "primaryRole": "MANAGER_PRIMARY", "backupRole": "MANAGER_BACKUP", "backupAfterSec": 120 },
+  "neverAllowed": ["Modify a contract or billing", "Unsuspend", "Silent anti-passback reset", "Allege credential sharing"]
+}

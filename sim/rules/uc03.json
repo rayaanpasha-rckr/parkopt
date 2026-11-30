@@ -1,0 +1,30 @@
+{
+  "ruleId": "RULE-UC03-EXIT-PAYMENT-FAILURE",
+  "version": "0.1.0-draft",
+  "status": "DRAFT - simulated; pending operator approval (AC02). Mock reader only - not a real payment path (R02).",
+  "workflow": "UC03 Exit payment failure (W04)",
+  "eligibility": "Exit lane payment attempt declined, timed out, pending, duplicated, or customer says they already paid.",
+  "requiredEvidence": [
+    "Original processor reference(s) for the session/lane",
+    "Processor status queried by original reference (never inferred from the reader message)",
+    "PARCS posting state of each payment"
+  ],
+  "states": {
+    "DECLINED": "Not captured; offer another method",
+    "UNKNOWN": "Reader timeout or no status yet; query by original reference before anything else",
+    "PENDING": "Processor not yet answered; re-query within the time budget",
+    "CAPTURED_NOT_POSTED": "Link to session with operator approval",
+    "DUPLICATE": "More than one capture for one stay; link one, refund request for the rest"
+  },
+  "actions": [
+    { "action": "QUERY_PAYMENT_STATUS", "approval": { "assisted": "NONE" }, "maxQueries": 6, "intervalSec": 20 },
+    { "action": "LINK_PAYMENT_TO_SESSION", "approval": { "assisted": "OPERATOR" } },
+    { "action": "REQUEST_PAYMENT", "approval": { "assisted": "NONE" }, "precondition": "No captured or pending payment exists for this stay" },
+    { "action": "BARRIER_OPEN", "approval": { "assisted": "OPERATOR" }, "precondition": "Session PAID in PARCS" },
+    { "action": "CREATE_REFUND_REQUEST", "approval": { "assisted": "FINANCE" } }
+  ],
+  "escalateWhen": ["Status still UNKNOWN/PENDING after 120 s", "Conflicting processor results", "Customer disputes the amount"],
+  "timeBudgetSec": 120,
+  "escalation": { "primaryRole": "MANAGER_PRIMARY", "backupRole": "MANAGER_BACKUP", "backupAfterSec": 120, "refunds": "FINANCE" },
+  "neverAllowed": ["New charge while a payment is UNKNOWN or PENDING", "Blind retry", "AI-executed refund", "Store card numbers"]
+}

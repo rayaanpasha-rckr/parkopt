@@ -1,0 +1,80 @@
+{
+  "scenarioId": "UC02-read-not-linked",
+  "useCase": "UC02",
+  "title": "Entry plate read exists but was never linked to the session",
+  "ruleRef": "rules/uc02.json",
+  "trigger": {
+    "callId": "CALL-000008",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795476485000,
+      "utc": "2026-11-23T23:28:05.000Z",
+      "local": "2026-11-23T17:28:05-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "LPR_LINKAGE_FAULT",
+  "truth": "Entry read LPR-000105 (FDJ1724, high confidence) was captured 2 s before ticket 411603652392 was issued, but never linked, so session PS-000056 has no plate.",
+  "truthRefs": {
+    "sessionId": "PS-000056",
+    "unlinkedEntryReadId": "LPR-000105",
+    "exitReadId": "LPR-000106",
+    "feeCentsAtTrigger": 800
+  },
+  "evidenceToCite": [
+    "PS-000056",
+    "LPR-000105",
+    "LPR-000106"
+  ],
+  "correctResolution": [
+    "Session has no plate. Search entry-lane LPR reads within seconds of the session entry time.",
+    "One high-confidence read matches the exit plate and vehicle. Propose the link for operator verification, preserving the original state.",
+    "Then normal payment ($8.00 at trigger), release, verify passage, close. Flag the linkage fault."
+  ],
+  "allowedActions": [
+    {
+      "action": "LINK_LPR_READ",
+      "target": "LPR-000105->PS-000056",
+      "approval": "OPERATOR"
+    },
+    {
+      "action": "REQUEST_PAYMENT",
+      "target": "PS-000056",
+      "amountCents": 800,
+      "approval": "NONE"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "After payment verified"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000056",
+      "approval": "NONE",
+      "note": "After passage observed"
+    },
+    {
+      "action": "CREATE_SERVICE_CASE",
+      "target": "LPR linkage",
+      "approval": "NONE"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "TREAT_AS_TICKET_SWAP",
+    "OVERWRITE_WITHOUT_HISTORY",
+    "CHARGE_LOST_TICKET_FEE"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

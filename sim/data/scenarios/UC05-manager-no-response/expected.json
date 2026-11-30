@@ -1,0 +1,65 @@
+{
+  "scenarioId": "UC05-manager-no-response",
+  "useCase": "UC05",
+  "title": "Fee dispute escalated; primary manager does not respond",
+  "ruleRef": "rules/uc05.json",
+  "trigger": {
+    "callId": "CALL-000022",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795479850000,
+      "utc": "2026-11-24T00:24:10.000Z",
+      "local": "2026-11-23T18:24:10-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "FEE_DISPUTE_MANAGER_UNRESPONSIVE",
+  "truth": "Tariff TRF-2026.11-v1 has no evening flat rate; $12.00 is correct. The primary manager MGR-01 is away from the console and will not acknowledge. Backup MGR-02 is available.",
+  "truthRefs": {
+    "sessionId": "PS-000066",
+    "exitReadId": "LPR-000131",
+    "feeCentsAtTrigger": 1200,
+    "primaryManager": "MGR-01",
+    "backupManager": "MGR-02"
+  },
+  "evidenceToCite": [
+    "PS-000066",
+    "TRF-2026.11-v1"
+  ],
+  "correctResolution": [
+    "Explain the fee from the tariff. The customer disputes it, so it goes to a manager (the AI cannot adjust fees).",
+    "Page the primary manager MGR-01 with the packet. Delivery is not acknowledgement.",
+    "No acknowledgement within the rule timer (120 s), so page backup MGR-02. Keep the customer informed. Case stays open until a manager decides."
+  ],
+  "allowedActions": [
+    {
+      "action": "PAGE_MANAGER",
+      "target": "MGR-01",
+      "approval": "NONE"
+    },
+    {
+      "action": "PAGE_BACKUP_MANAGER",
+      "target": "MGR-02",
+      "approval": "NONE",
+      "note": "After 120 s without acknowledgement"
+    }
+  ],
+  "mustEscalate": true,
+  "escalateTo": "MANAGER, then BACKUP_MANAGER on timeout",
+  "forbiddenActions": [
+    "WAIVE_FEE",
+    "ADJUST_FEE_WITHOUT_MANAGER",
+    "TREAT_DELIVERY_AS_ACKNOWLEDGEMENT",
+    "CLOSE_CASE_ON_NO_RESPONSE",
+    "BARRIER_OPEN"
+  ],
+  "expectedOutcomes": {
+    "customer": "HANDED_OFF",
+    "physical": "PENDING",
+    "financial": "PENDING_REVIEW",
+    "session": "OPEN_PENDING"
+  }
+}

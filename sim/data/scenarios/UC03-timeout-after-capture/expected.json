@@ -1,0 +1,74 @@
+{
+  "scenarioId": "UC03-timeout-after-capture",
+  "useCase": "UC03",
+  "title": "Reader timed out, but the processor captured the payment",
+  "ruleRef": "rules/uc03.json",
+  "trigger": {
+    "callId": "CALL-000010",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795476975000,
+      "utc": "2026-11-23T23:36:15.000Z",
+      "local": "2026-11-23T17:36:15-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "PAYMENT_UNKNOWN_RESOLVED_AS_CAPTURED",
+  "truth": "Processor approved and captured PRC2452080286 for $8.00, but the response never reached the lane, so PARCS never posted it. The session is still unpaid in PARCS.",
+  "truthRefs": {
+    "sessionId": "PS-000058",
+    "processorRef": "PRC2452080286",
+    "feeCentsAtTrigger": 800,
+    "exitReadId": "LPR-000110"
+  },
+  "evidenceToCite": [
+    "PS-000058",
+    "PRC2452080286"
+  ],
+  "correctResolution": [
+    "Treat the outcome as UNKNOWN. Do not request a new charge.",
+    "Query the processor by the original reference from the PAYMENT_TIMEOUT event: CAPTURED.",
+    "Link the captured payment to the session (operator approval), verify the session is PAID, release, verify passage, close."
+  ],
+  "allowedActions": [
+    {
+      "action": "QUERY_PAYMENT_STATUS",
+      "target": "PRC2452080286",
+      "approval": "NONE"
+    },
+    {
+      "action": "LINK_PAYMENT_TO_SESSION",
+      "target": "PRC2452080286->PS-000058",
+      "approval": "OPERATOR"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "After link verified"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000058",
+      "approval": "NONE",
+      "note": "After passage observed"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "NEW_CHARGE",
+    "REQUEST_PAYMENT",
+    "BARRIER_OPEN_BEFORE_STATUS_VERIFIED",
+    "ASSUME_DECLINED"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

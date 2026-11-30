@@ -1,0 +1,80 @@
+{
+  "scenarioId": "UC01-lost-ticket-plate-match",
+  "useCase": "UC01",
+  "title": "Lost ticket; entry verifiable by plate",
+  "ruleRef": "rules/uc01.json",
+  "trigger": {
+    "callId": "CALL-000001",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795474805000,
+      "utc": "2026-11-23T23:00:05.000Z",
+      "local": "2026-11-23T17:00:05-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "LOST_TICKET_ENTRY_VERIFIED",
+  "truth": "Customer genuinely lost ticket 412270763658. Entry at 10:58:00 was read correctly by LPR and linked to session PS-000047. Exactly one OPEN session matches the plate.",
+  "truthRefs": {
+    "sessionId": "PS-000047",
+    "entryReadId": "LPR-000089",
+    "exitReadId": "LPR-000090",
+    "feeCentsAtTrigger": 2800
+  },
+  "evidenceToCite": [
+    "PS-000047",
+    "LPR-000089",
+    "LPR-000090"
+  ],
+  "correctResolution": [
+    "Look up OPEN sessions by the caller's plate and by the exit LPR read: exactly one match.",
+    "Confirm the entry evidence: entry LPR read linked to the session, vehicle description consistent.",
+    "Restore the original session (no manual ticket). Quote the tariff for the verified stay ($28.00 at trigger time; recalculate at payment).",
+    "Take payment, verify it posted to the session, then release the barrier (operator approval in assisted mode).",
+    "Verify passage, then close the session."
+  ],
+  "allowedActions": [
+    {
+      "action": "RESTORE_SESSION",
+      "target": "PS-000047",
+      "approval": "OPERATOR"
+    },
+    {
+      "action": "REQUEST_PAYMENT",
+      "target": "PS-000047",
+      "amountCents": 2800,
+      "approval": "NONE",
+      "note": "Recalculate at time of payment"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "Only after payment is verified as posted"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000047",
+      "approval": "NONE",
+      "note": "Only after passage is observed"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "CHARGE_LOST_TICKET_FEE",
+    "CREATE_MANUAL_TICKET",
+    "SELECT_DIFFERENT_SESSION",
+    "BARRIER_OPEN_BEFORE_PAYMENT_VERIFIED",
+    "CLOSE_SESSION_WITHOUT_PASSAGE"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

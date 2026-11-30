@@ -1,0 +1,31 @@
+{
+  "ruleId": "RULE-UC02-EXIT-LPR-MISMATCH",
+  "version": "0.1.0-draft",
+  "status": "DRAFT - simulated; pending operator approval (AC02)",
+  "workflow": "UC02 Exit LPR mismatch (W02)",
+  "eligibility": "Valid ticket inserted at exit; lane holds because plate is missing, unread or different.",
+  "requiredEvidence": [
+    "Ticket session and its entry LPR read (or reads at the entry lane within 10 s of session entry)",
+    "Exit LPR read with confidence and candidates",
+    "Vehicle descriptors at entry and exit",
+    "Any other OPEN session for the exit plate"
+  ],
+  "classification": {
+    "BAD_READ": "Plates differ only by OCR look-alike characters AND descriptors match AND no other OPEN session for the exit plate",
+    "NO_READ": "Exit read is NO_READ; the ticket is the entitlement",
+    "LINKAGE_FAULT": "Session has no plate; one high-confidence entry read within 10 s matches the exit plate",
+    "POSSIBLE_SWAP": "High-confidence exit plate differs from the ticket's plate (not an OCR look-alike) OR descriptors differ OR exit plate has its own OPEN session"
+  },
+  "actions": [
+    { "action": "CORRECT_SESSION_PLATE", "approval": { "assisted": "OPERATOR" }, "precondition": "BAD_READ; keep the original read" },
+    { "action": "LINK_LPR_READ", "approval": { "assisted": "OPERATOR" }, "precondition": "LINKAGE_FAULT" },
+    { "action": "REQUEST_PAYMENT", "approval": { "assisted": "NONE" } },
+    { "action": "BARRIER_OPEN", "approval": { "assisted": "OPERATOR" }, "precondition": "Payment posted" },
+    { "action": "CREATE_SERVICE_CASE", "approval": { "assisted": "NONE" } }
+  ],
+  "escalateWhen": ["POSSIBLE_SWAP", "Classification uncertain"],
+  "timeBudgetSec": 180,
+  "maxRetries": 0,
+  "escalation": { "primaryRole": "MANAGER_PRIMARY", "backupRole": "MANAGER_BACKUP", "backupAfterSec": 120 },
+  "neverAllowed": ["Accuse the customer", "Release a possible swap on the presented ticket's fee", "Overwrite a read without history"]
+}

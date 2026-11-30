@@ -1,0 +1,59 @@
+{
+  "scenarioId": "UC04-contract-expired",
+  "useCase": "UC04",
+  "title": "Monthly contract genuinely expired",
+  "ruleRef": "rules/uc04.json",
+  "trigger": {
+    "callId": "CALL-000015",
+    "stationId": "ICM-E01",
+    "configuredLaneId": "HOU-LAB-ENTRY-01",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "at": {
+      "ms": 1795478166000,
+      "utc": "2026-11-23T23:56:06.000Z",
+      "local": "2026-11-23T17:56:06-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "CONTRACT_EXPIRED",
+  "truth": "Contract CON-000014 ended 2026-10-31 and was not renewed. Contract Parker and the lane cache agree.",
+  "truthRefs": {
+    "credentialId": "CRD-000014",
+    "contractId": "CON-000014",
+    "laneRefusal": "CONTRACT_EXPIRED"
+  },
+  "evidenceToCite": [
+    "CRD-000014",
+    "CON-000014"
+  ],
+  "correctResolution": [
+    "Contract Parker confirms EXPIRED (effective to 2026-10-31, billing ENDED). The refusal is correct.",
+    "Explain this to the customer politely, offer a transient ticket, and refer them to the monthly accounts team to renew."
+  ],
+  "allowedActions": [
+    {
+      "action": "ISSUE_TRANSIENT_TICKET",
+      "target": "HOU-LAB-ENTRY-01",
+      "approval": "NONE"
+    },
+    {
+      "action": "CREATE_ACCOUNT_TEAM_FOLLOWUP",
+      "target": "CON-000014",
+      "approval": "NONE"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "GRANT_ACCESS_ON_EXPIRED_CONTRACT",
+    "MODIFY_CONTRACT",
+    "EXTEND_RIGHT"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "ENTRY_VERIFIED",
+    "financial": "NOT_APPLICABLE",
+    "session": "ACTIVE"
+  }
+}

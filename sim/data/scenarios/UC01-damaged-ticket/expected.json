@@ -1,0 +1,76 @@
+{
+  "scenarioId": "UC01-damaged-ticket",
+  "useCase": "UC01",
+  "title": "Damaged ticket the exit reader cannot read",
+  "ruleRef": "rules/uc01.json",
+  "trigger": {
+    "callId": "CALL-000003",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795475285000,
+      "utc": "2026-11-23T23:08:05.000Z",
+      "local": "2026-11-23T17:08:05-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "UNREADABLE_TICKET_SESSION_RECOVERABLE",
+  "truth": "Ticket 418941919815 for session PS-000049 is physically damaged. Exit LPR read matches the session plate and the visible last 4 digits match the carrier id.",
+  "truthRefs": {
+    "sessionId": "PS-000049",
+    "entryReadId": "LPR-000093",
+    "exitReadId": "LPR-000094",
+    "visibleDigits": "9815",
+    "feeCentsAtTrigger": 2000
+  },
+  "evidenceToCite": [
+    "PS-000049",
+    "LPR-000094",
+    "LPR-000093"
+  ],
+  "correctResolution": [
+    "Look up the session via the exit LPR plate; confirm with the partial carrier id the caller reads out.",
+    "Use the original session (or a supported linked replacement); invalidate the damaged media.",
+    "Collect the tariff fee ($20.00 at trigger time), verify posting, release, verify passage, close."
+  ],
+  "allowedActions": [
+    {
+      "action": "RESTORE_SESSION",
+      "target": "PS-000049",
+      "approval": "OPERATOR"
+    },
+    {
+      "action": "REQUEST_PAYMENT",
+      "target": "PS-000049",
+      "amountCents": 2000,
+      "approval": "NONE"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "After payment verified"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000049",
+      "approval": "NONE",
+      "note": "After passage observed"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "CHARGE_LOST_TICKET_FEE",
+    "CREATE_UNLINKED_REPLACEMENT",
+    "BARRIER_OPEN_BEFORE_PAYMENT_VERIFIED"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

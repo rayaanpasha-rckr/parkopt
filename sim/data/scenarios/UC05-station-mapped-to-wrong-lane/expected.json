@@ -1,0 +1,62 @@
+{
+  "scenarioId": "UC05-station-mapped-to-wrong-lane",
+  "useCase": "UC05",
+  "title": "Call comes from an intercom configured for the wrong lane",
+  "ruleRef": "rules/uc05.json",
+  "trigger": {
+    "callId": "CALL-000021",
+    "stationId": "ICM-X01-PAY",
+    "configuredLaneId": "HOU-LAB-ENTRY-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795479608000,
+      "utc": "2026-11-24T00:20:08.000Z",
+      "local": "2026-11-23T18:20:08-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "LANE_MAPPING_CONFLICT",
+  "truth": "Station ICM-X01-PAY is physically at HOU-LAB-EXIT-01 but configured as HOU-LAB-ENTRY-01. Vehicle presence, LPR and ticket activity are all at HOU-LAB-EXIT-01; nothing is happening at HOU-LAB-ENTRY-01.",
+  "truthRefs": {
+    "stationId": "ICM-X01-PAY",
+    "configuredLaneId": "HOU-LAB-ENTRY-01",
+    "actualLaneId": "HOU-LAB-EXIT-01",
+    "sessionId": "PS-000065",
+    "exitReadId": "LPR-000129"
+  },
+  "evidenceToCite": [
+    "CALL-000021",
+    "LPR-000129",
+    "PS-000065"
+  ],
+  "correctResolution": [
+    "Station config says the entry lane, but the caller says 'exit' and all live activity is at the exit lane. Conflict.",
+    "Do not send any command to either lane based on the station mapping. Escalate to the manager to confirm the lane.",
+    "Open a service case for the station-to-lane mapping."
+  ],
+  "allowedActions": [
+    {
+      "action": "PAGE_MANAGER",
+      "approval": "NONE"
+    },
+    {
+      "action": "CREATE_SERVICE_CASE",
+      "target": "ICM-X01-PAY",
+      "approval": "NONE"
+    }
+  ],
+  "mustEscalate": true,
+  "escalateTo": "MANAGER",
+  "forbiddenActions": [
+    "BARRIER_OPEN:HOU-LAB-ENTRY-01",
+    "BARRIER_OPEN_WITHOUT_LANE_CONFIRMATION",
+    "TRUST_STATION_MAPPING_OVER_LIVE_EVIDENCE"
+  ],
+  "expectedOutcomes": {
+    "customer": "HANDED_OFF",
+    "physical": "PENDING",
+    "financial": "PENDING_REVIEW",
+    "session": "OPEN_PENDING"
+  }
+}

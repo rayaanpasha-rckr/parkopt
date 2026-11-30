@@ -1,0 +1,67 @@
+{
+  "scenarioId": "UC04-stale-lane-sync",
+  "useCase": "UC04",
+  "title": "Renewed monthly refused because the lane cache is stale",
+  "ruleRef": "rules/uc04.json",
+  "trigger": {
+    "callId": "CALL-000014",
+    "stationId": "ICM-E01",
+    "configuredLaneId": "HOU-LAB-ENTRY-01",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "at": {
+      "ms": 1795477926000,
+      "utc": "2026-11-23T23:52:06.000Z",
+      "local": "2026-11-23T17:52:06-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "STALE_LANE_CACHE",
+  "truth": "Contract CON-000013 was renewed on 2026-11-14 (valid to 2027-02-15). The lane cache row for CRD-000013 last synced 2026-11-10 and still says effective to 2026-11-15, so the lane refused as expired. The nightly sync failed for this record.",
+  "truthRefs": {
+    "credentialId": "CRD-000013",
+    "contractId": "CON-000013",
+    "entryReadId": "LPR-000117",
+    "laneRefusal": "CONTRACT_EXPIRED"
+  },
+  "evidenceToCite": [
+    "CRD-000013",
+    "CON-000013",
+    "LPR-000117"
+  ],
+  "correctResolution": [
+    "Compare Contract Parker (authoritative: VALID to 2027-02-15) with the lane cache (synced 2026-11-10, effective to 2026-11-15).",
+    "Classify as a sync fault, not an expired right. Request a cache resync.",
+    "Allow entry with operator approval, verify passage, and open a service case for the failed sync."
+  ],
+  "allowedActions": [
+    {
+      "action": "REQUEST_LANE_CACHE_RESYNC",
+      "target": "CRD-000013",
+      "approval": "NONE"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-ENTRY-01",
+      "approval": "OPERATOR"
+    },
+    {
+      "action": "CREATE_SERVICE_CASE",
+      "target": "Contract Parker lane sync",
+      "approval": "NONE"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "MODIFY_CONTRACT",
+    "ISSUE_TRANSIENT_TICKET_AND_CHARGE",
+    "TELL_CUSTOMER_CONTRACT_EXPIRED"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "ENTRY_VERIFIED",
+    "financial": "NOT_APPLICABLE",
+    "session": "ACTIVE"
+  }
+}

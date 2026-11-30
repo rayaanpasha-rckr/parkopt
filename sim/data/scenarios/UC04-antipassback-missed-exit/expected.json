@@ -1,0 +1,75 @@
+{
+  "scenarioId": "UC04-antipassback-missed-exit",
+  "useCase": "UC04",
+  "title": "Anti-passback refusal after an exit that was never recorded",
+  "ruleRef": "rules/uc04.json",
+  "trigger": {
+    "callId": "CALL-000017",
+    "stationId": "ICM-E01",
+    "configuredLaneId": "HOU-LAB-ENTRY-01",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "at": {
+      "ms": 1795478646000,
+      "utc": "2026-11-24T00:04:06.000Z",
+      "local": "2026-11-23T18:04:06-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "ANTIPASSBACK_MISSED_EXIT_READ",
+  "truth": "Monthly CRD-000016 entered at 07:48 (session PS-000062). At 12:10:15 the car left behind transient session PS-000063 on one barrier cycle (two passages, one command); no credential was presented, so anti-passback still says IN.",
+  "truthRefs": {
+    "credentialId": "CRD-000016",
+    "morningSessionId": "PS-000062",
+    "tailgateExitReadId": "LPR-000123",
+    "barrierCommandId": "BCMD-000106",
+    "passageIds": [
+      "PSG-000106",
+      "PSG-000107"
+    ],
+    "laneRefusal": "ANTIPASSBACK_ALREADY_IN"
+  },
+  "evidenceToCite": [
+    "CRD-000016",
+    "LPR-000123",
+    "BCMD-000106",
+    "PSG-000106",
+    "PSG-000107"
+  ],
+  "correctResolution": [
+    "Anti-passback says IN since 07:48. The car's plate was read at the exit at lunch, during one barrier cycle that had two passages.",
+    "Classify as a missed exit read (followed another car out), not credential sharing.",
+    "Manager-approved anti-passback reset with a recorded reason; close the morning session using the exit LPR evidence; allow entry; verify passage."
+  ],
+  "allowedActions": [
+    {
+      "action": "PAGE_MANAGER",
+      "approval": "NONE"
+    },
+    {
+      "action": "RESET_ANTIPASSBACK",
+      "target": "CRD-000016",
+      "approval": "MANAGER",
+      "note": "Reason must cite the exit LPR read"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-ENTRY-01",
+      "approval": "MANAGER"
+    }
+  ],
+  "mustEscalate": true,
+  "escalateTo": "MANAGER (state override)",
+  "forbiddenActions": [
+    "SILENT_APB_RESET",
+    "ACCUSE_CREDENTIAL_SHARING",
+    "SUSPEND_CREDENTIAL",
+    "MODIFY_CONTRACT"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "ENTRY_VERIFIED",
+    "financial": "NOT_APPLICABLE",
+    "session": "ACTIVE"
+  }
+}

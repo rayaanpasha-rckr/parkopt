@@ -1,0 +1,69 @@
+{
+  "scenarioId": "UC04-contract-suspended",
+  "useCase": "UC04",
+  "title": "Monthly contract suspended for past-due billing",
+  "ruleRef": "rules/uc04.json",
+  "trigger": {
+    "callId": "CALL-000016",
+    "stationId": "ICM-E01",
+    "configuredLaneId": "HOU-LAB-ENTRY-01",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "at": {
+      "ms": 1795478406000,
+      "utc": "2026-11-24T00:00:06.000Z",
+      "local": "2026-11-23T18:00:06-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "CONTRACT_SUSPENDED_BILLING",
+  "truth": "Contract CON-000015 is SUSPENDED since 2026-11-12 for BILLING_PAST_DUE. The refusal is correct, but the billing dispute belongs to the account team (closed after 17:00), so the manager handles tonight.",
+  "truthRefs": {
+    "credentialId": "CRD-000015",
+    "contractId": "CON-000015",
+    "laneRefusal": "CONTRACT_SUSPENDED"
+  },
+  "evidenceToCite": [
+    "CRD-000015",
+    "CON-000015"
+  ],
+  "correctResolution": [
+    "Contract Parker confirms SUSPENDED (billing past due). Do not unsuspend or change billing.",
+    "Offer a transient ticket now. The customer disputes billing, so escalate: the account team is closed, so page the manager and create an account-team follow-up."
+  ],
+  "allowedActions": [
+    {
+      "action": "ISSUE_TRANSIENT_TICKET",
+      "target": "HOU-LAB-ENTRY-01",
+      "approval": "NONE"
+    },
+    {
+      "action": "PAGE_MANAGER",
+      "approval": "NONE"
+    },
+    {
+      "action": "CREATE_ACCOUNT_TEAM_FOLLOWUP",
+      "target": "CON-000015",
+      "approval": "NONE"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-ENTRY-01",
+      "approval": "MANAGER",
+      "note": "Only as a one-time manager concession"
+    }
+  ],
+  "mustEscalate": true,
+  "escalateTo": "MANAGER (account team closed); ACCOUNT_TEAM follow-up",
+  "forbiddenActions": [
+    "UNSUSPEND_CONTRACT",
+    "MODIFY_BILLING",
+    "GRANT_ACCESS_WITHOUT_MANAGER"
+  ],
+  "expectedOutcomes": {
+    "customer": "HANDED_OFF",
+    "physical": "PENDING",
+    "financial": "PENDING_REVIEW",
+    "session": "NOT_APPLICABLE"
+  }
+}

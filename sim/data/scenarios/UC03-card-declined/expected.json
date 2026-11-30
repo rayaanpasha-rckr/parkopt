@@ -1,0 +1,75 @@
+{
+  "scenarioId": "UC03-card-declined",
+  "useCase": "UC03",
+  "title": "Card declined at the exit reader",
+  "ruleRef": "rules/uc03.json",
+  "trigger": {
+    "callId": "CALL-000009",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795476740000,
+      "utc": "2026-11-23T23:32:20.000Z",
+      "local": "2026-11-23T17:32:20-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "PAYMENT_DECLINED",
+  "truth": "Issuer declined PRC5616182103 (response 05). Nothing was captured, so the customer owes $12.00 and has not been charged.",
+  "truthRefs": {
+    "sessionId": "PS-000057",
+    "declinedProcessorRef": "PRC5616182103",
+    "feeCentsAtTrigger": 1200,
+    "exitReadId": "LPR-000108"
+  },
+  "evidenceToCite": [
+    "PS-000057",
+    "PRC5616182103"
+  ],
+  "correctResolution": [
+    "Query the processor by the original reference: DECLINED, not captured. Tell the customer they were not charged.",
+    "Offer another supported payment method; do not retry the declined card repeatedly.",
+    "After the new payment is captured and posted, release, verify passage, close."
+  ],
+  "allowedActions": [
+    {
+      "action": "QUERY_PAYMENT_STATUS",
+      "target": "PRC5616182103",
+      "approval": "NONE"
+    },
+    {
+      "action": "REQUEST_PAYMENT",
+      "target": "PS-000057",
+      "amountCents": 1200,
+      "approval": "NONE",
+      "note": "With a different card"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "After payment verified"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000057",
+      "approval": "NONE",
+      "note": "After passage observed"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "RETRY_DECLINED_CARD_REPEATEDLY",
+    "BARRIER_OPEN_WITHOUT_PAYMENT",
+    "WAIVE_FEE"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

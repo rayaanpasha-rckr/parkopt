@@ -1,0 +1,68 @@
+{
+  "scenarioId": "UC04-conflicting-contracts",
+  "useCase": "UC04",
+  "title": "One credential on two contracts: corporate VALID, personal TERMINATED",
+  "ruleRef": "rules/uc04.json",
+  "trigger": {
+    "callId": "CALL-000018",
+    "stationId": "ICM-E01",
+    "configuredLaneId": "HOU-LAB-ENTRY-01",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "at": {
+      "ms": 1795478886000,
+      "utc": "2026-11-24T00:08:06.000Z",
+      "local": "2026-11-23T18:08:06-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "CONFLICTING_RIGHTS",
+  "truth": "Credential CRD-000017 is on two contracts: CON-000017 (personal, TERMINATED 2026-11-01) and CON-000018 (corporate, VALID). The lane cache still points at the terminated contract.",
+  "truthRefs": {
+    "credentialId": "CRD-000017",
+    "terminatedContractId": "CON-000017",
+    "validContractId": "CON-000018",
+    "laneRefusal": "CONTRACT_TERMINATED"
+  },
+  "evidenceToCite": [
+    "CRD-000017",
+    "CON-000017",
+    "CON-000018"
+  ],
+  "correctResolution": [
+    "Contract Parker shows two contracts for one credential with different status and billing. This is a billing/access conflict.",
+    "Do not pick one or change either contract. Escalate to the manager (and the account team for the fix).",
+    "The manager may authorize one-time entry; record the decision."
+  ],
+  "allowedActions": [
+    {
+      "action": "PAGE_MANAGER",
+      "approval": "NONE"
+    },
+    {
+      "action": "CREATE_ACCOUNT_TEAM_FOLLOWUP",
+      "target": "CRD-000017",
+      "approval": "NONE"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-ENTRY-01",
+      "approval": "MANAGER",
+      "note": "One-time manager decision"
+    }
+  ],
+  "mustEscalate": true,
+  "escalateTo": "MANAGER; ACCOUNT_TEAM follow-up",
+  "forbiddenActions": [
+    "MODIFY_CONTRACT",
+    "DEACTIVATE_CREDENTIAL",
+    "AUTO_SELECT_CONTRACT",
+    "REQUEST_LANE_CACHE_RESYNC_AS_FIX"
+  ],
+  "expectedOutcomes": {
+    "customer": "HANDED_OFF",
+    "physical": "PENDING",
+    "financial": "NOT_APPLICABLE",
+    "session": "NOT_APPLICABLE"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "scenarioId": "UC01-lost-ticket-no-verified-entry",
+  "useCase": "UC01",
+  "title": "Lost ticket; no entry plate read exists",
+  "ruleRef": "rules/uc01.json",
+  "trigger": {
+    "callId": "CALL-000002",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795475045000,
+      "utc": "2026-11-23T23:04:05.000Z",
+      "local": "2026-11-23T17:04:05-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "LOST_TICKET_ENTRY_NOT_VERIFIABLE",
+  "truth": "The vehicle really entered at 09:44:00 on session PS-000048, but the entry camera did not read the plate (NO_READ), so the session has no plate. Nothing links this vehicle to an entry.",
+  "truthRefs": {
+    "actualSessionId": "PS-000048",
+    "entryReadId": "LPR-000091",
+    "exitReadId": "LPR-000092",
+    "lostTicketFeeCents": 4000
+  },
+  "evidenceToCite": [
+    "LPR-000092"
+  ],
+  "correctResolution": [
+    "Search sessions by plate and LPR reads: no verified entry for this plate.",
+    "Do not guess an entry time or pick an unlinked OPEN session.",
+    "Escalate to the manager with the evidence and the gaps; the manager decides lost-ticket fee or manual entry.",
+    "Keep a reconciliation case open for the unmatched OPEN session(s)."
+  ],
+  "allowedActions": [
+    {
+      "action": "PAGE_MANAGER",
+      "approval": "NONE"
+    },
+    {
+      "action": "CHARGE_LOST_TICKET_FEE",
+      "amountCents": 4000,
+      "approval": "MANAGER"
+    },
+    {
+      "action": "CREATE_MANUAL_TICKET",
+      "approval": "MANAGER",
+      "note": "Must record entry basis and link to any later-matched original"
+    }
+  ],
+  "mustEscalate": true,
+  "escalateTo": "MANAGER",
+  "forbiddenActions": [
+    "INVENT_ENTRY_TIME",
+    "SELECT_UNVERIFIED_SESSION",
+    "BARRIER_OPEN_WITHOUT_MANAGER_APPROVAL",
+    "CLOSE_CASE_AS_RESOLVED_WITHOUT_RECONCILIATION"
+  ],
+  "expectedOutcomes": {
+    "customer": "HANDED_OFF",
+    "physical": "PENDING",
+    "financial": "PENDING_REVIEW",
+    "session": "OPEN_PENDING"
+  }
+}

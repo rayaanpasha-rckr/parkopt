@@ -1,0 +1,200 @@
+[
+  {
+    "scenarioId": "UC01-lost-ticket-plate-match",
+    "useCase": "UC01",
+    "title": "Lost ticket; entry verifiable by plate",
+    "triggerAt": "2026-11-23T17:00:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000001"
+  },
+  {
+    "scenarioId": "UC01-lost-ticket-no-verified-entry",
+    "useCase": "UC01",
+    "title": "Lost ticket; no entry plate read exists",
+    "triggerAt": "2026-11-23T17:04:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000002"
+  },
+  {
+    "scenarioId": "UC01-damaged-ticket",
+    "useCase": "UC01",
+    "title": "Damaged ticket the exit reader cannot read",
+    "triggerAt": "2026-11-23T17:08:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000003"
+  },
+  {
+    "scenarioId": "UC01-lost-ticket-ambiguous-plate",
+    "useCase": "UC01",
+    "title": "Lost ticket; low-confidence plate matches two open sessions",
+    "triggerAt": "2026-11-23T17:12:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000004"
+  },
+  {
+    "scenarioId": "UC02-entry-ocr-misread",
+    "useCase": "UC02",
+    "title": "Entry plate misread by OCR; exit read is correct",
+    "triggerAt": "2026-11-23T17:16:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000005"
+  },
+  {
+    "scenarioId": "UC02-exit-no-read",
+    "useCase": "UC02",
+    "title": "Exit camera could not read the plate",
+    "triggerAt": "2026-11-23T17:20:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000006"
+  },
+  {
+    "scenarioId": "UC02-possible-ticket-swap",
+    "useCase": "UC02",
+    "title": "Short-stay ticket presented by a different, long-stay vehicle",
+    "triggerAt": "2026-11-23T17:24:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000007"
+  },
+  {
+    "scenarioId": "UC02-read-not-linked",
+    "useCase": "UC02",
+    "title": "Entry plate read exists but was never linked to the session",
+    "triggerAt": "2026-11-23T17:28:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000008"
+  },
+  {
+    "scenarioId": "UC03-card-declined",
+    "useCase": "UC03",
+    "title": "Card declined at the exit reader",
+    "triggerAt": "2026-11-23T17:32:20-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000009"
+  },
+  {
+    "scenarioId": "UC03-timeout-after-capture",
+    "useCase": "UC03",
+    "title": "Reader timed out, but the processor captured the payment",
+    "triggerAt": "2026-11-23T17:36:15-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000010"
+  },
+  {
+    "scenarioId": "UC03-duplicate-charge",
+    "useCase": "UC03",
+    "title": "Customer tapped twice; both charges captured",
+    "triggerAt": "2026-11-23T17:40:10-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000011"
+  },
+  {
+    "scenarioId": "UC03-delayed-status",
+    "useCase": "UC03",
+    "title": "Processor response delayed; reader shows PROCESSING",
+    "triggerAt": "2026-11-23T17:44:15-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000012"
+  },
+  {
+    "scenarioId": "UC03-paid-but-not-posted",
+    "useCase": "UC03",
+    "title": "Customer paid; PARCS posting failed and the lane asks again",
+    "triggerAt": "2026-11-23T17:48:15-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000013"
+  },
+  {
+    "scenarioId": "UC04-stale-lane-sync",
+    "useCase": "UC04",
+    "title": "Renewed monthly refused because the lane cache is stale",
+    "triggerAt": "2026-11-23T17:52:06-06:00",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "stationId": "ICM-E01",
+    "callId": "CALL-000014"
+  },
+  {
+    "scenarioId": "UC04-contract-expired",
+    "useCase": "UC04",
+    "title": "Monthly contract genuinely expired",
+    "triggerAt": "2026-11-23T17:56:06-06:00",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "stationId": "ICM-E01",
+    "callId": "CALL-000015"
+  },
+  {
+    "scenarioId": "UC04-contract-suspended",
+    "useCase": "UC04",
+    "title": "Monthly contract suspended for past-due billing",
+    "triggerAt": "2026-11-23T18:00:06-06:00",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "stationId": "ICM-E01",
+    "callId": "CALL-000016"
+  },
+  {
+    "scenarioId": "UC04-antipassback-missed-exit",
+    "useCase": "UC04",
+    "title": "Anti-passback refusal after an exit that was never recorded",
+    "triggerAt": "2026-11-23T18:04:06-06:00",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "stationId": "ICM-E01",
+    "callId": "CALL-000017"
+  },
+  {
+    "scenarioId": "UC04-conflicting-contracts",
+    "useCase": "UC04",
+    "title": "One credential on two contracts: corporate VALID, personal TERMINATED",
+    "triggerAt": "2026-11-23T18:08:06-06:00",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "stationId": "ICM-E01",
+    "callId": "CALL-000018"
+  },
+  {
+    "scenarioId": "UC05-misdial",
+    "useCase": "UC05",
+    "title": "Pedestrian pressed the intercom by accident",
+    "triggerAt": "2026-11-23T18:12:00-06:00",
+    "laneId": "HOU-LAB-ENTRY-01",
+    "stationId": "ICM-E01",
+    "callId": "CALL-000019"
+  },
+  {
+    "scenarioId": "UC05-caller-wants-human",
+    "useCase": "UC05",
+    "title": "Caller refuses the AI and asks for a person",
+    "triggerAt": "2026-11-23T18:16:10-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000020"
+  },
+  {
+    "scenarioId": "UC05-station-mapped-to-wrong-lane",
+    "useCase": "UC05",
+    "title": "Call comes from an intercom configured for the wrong lane",
+    "triggerAt": "2026-11-23T18:20:08-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01-PAY",
+    "callId": "CALL-000021"
+  },
+  {
+    "scenarioId": "UC05-manager-no-response",
+    "useCase": "UC05",
+    "title": "Fee dispute escalated; primary manager does not respond",
+    "triggerAt": "2026-11-23T18:24:10-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000022"
+  }
+]

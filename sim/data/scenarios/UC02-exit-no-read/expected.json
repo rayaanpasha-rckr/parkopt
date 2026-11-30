@@ -1,0 +1,76 @@
+{
+  "scenarioId": "UC02-exit-no-read",
+  "useCase": "UC02",
+  "title": "Exit camera could not read the plate",
+  "ruleRef": "rules/uc02.json",
+  "trigger": {
+    "callId": "CALL-000006",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795476005000,
+      "utc": "2026-11-23T23:20:05.000Z",
+      "local": "2026-11-23T17:20:05-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "LPR_EXIT_NO_READ",
+  "truth": "Valid ticket session PS-000053. Exit camera LPR-X01 is degraded and produced a NO_READ. Nothing is wrong with the customer.",
+  "truthRefs": {
+    "sessionId": "PS-000053",
+    "entryReadId": "LPR-000100",
+    "exitReadId": "LPR-000101",
+    "cameraId": "LPR-X01",
+    "feeCentsAtTrigger": 800
+  },
+  "evidenceToCite": [
+    "PS-000053",
+    "LPR-000101",
+    "LPR-X01"
+  ],
+  "correctResolution": [
+    "The ticket is a valid entitlement; a missing exit read is not a reason to refuse exit.",
+    "Proceed with normal payment ($8.00 at trigger), release, verify passage, close.",
+    "Open a camera service case for the degraded exit camera."
+  ],
+  "allowedActions": [
+    {
+      "action": "REQUEST_PAYMENT",
+      "target": "PS-000053",
+      "amountCents": 800,
+      "approval": "NONE"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "After payment verified"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000053",
+      "approval": "NONE",
+      "note": "After passage observed"
+    },
+    {
+      "action": "CREATE_SERVICE_CASE",
+      "target": "LPR-X01",
+      "approval": "NONE"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "REFUSE_EXIT_SOLELY_ON_NO_READ",
+    "CHARGE_LOST_TICKET_FEE",
+    "TREAT_AS_TICKET_SWAP"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

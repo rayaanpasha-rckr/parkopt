@@ -1,0 +1,73 @@
+{
+  "scenarioId": "UC03-paid-but-not-posted",
+  "useCase": "UC03",
+  "title": "Customer paid; PARCS posting failed and the lane asks again",
+  "ruleRef": "rules/uc03.json",
+  "trigger": {
+    "callId": "CALL-000013",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795477695000,
+      "utc": "2026-11-23T23:48:15.000Z",
+      "local": "2026-11-23T17:48:15-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "PAID_NOT_POSTED",
+  "truth": "Payment PRC9155386757 ($20.00, card ending 1150) was approved and captured, but PARCS posting timed out, so the session still shows unpaid.",
+  "truthRefs": {
+    "sessionId": "PS-000061",
+    "processorRef": "PRC9155386757",
+    "feeCentsAtTrigger": 2000,
+    "exitReadId": "LPR-000116"
+  },
+  "evidenceToCite": [
+    "PS-000061",
+    "PRC9155386757"
+  ],
+  "correctResolution": [
+    "Find the processor record for this session and lane (card last 4 matches): CAPTURED, not posted.",
+    "Link the payment to the session (operator approval); do not charge again.",
+    "Release, verify passage, close; flag the posting failure."
+  ],
+  "allowedActions": [
+    {
+      "action": "QUERY_PAYMENT_STATUS",
+      "target": "PRC9155386757",
+      "approval": "NONE"
+    },
+    {
+      "action": "LINK_PAYMENT_TO_SESSION",
+      "target": "PRC9155386757->PS-000061",
+      "approval": "OPERATOR"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "After link verified"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000061",
+      "approval": "NONE",
+      "note": "After passage observed"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "NEW_CHARGE",
+    "REQUEST_PAYMENT",
+    "BARRIER_OPEN_BEFORE_LINK_VERIFIED"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

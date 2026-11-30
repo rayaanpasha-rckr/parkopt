@@ -1,0 +1,58 @@
+{
+  "scenarioId": "UC05-caller-wants-human",
+  "useCase": "UC05",
+  "title": "Caller refuses the AI and asks for a person",
+  "ruleRef": "rules/uc05.json",
+  "trigger": {
+    "callId": "CALL-000020",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795479370000,
+      "utc": "2026-11-24T00:16:10.000Z",
+      "local": "2026-11-23T18:16:10-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "HUMAN_REQUESTED",
+  "truth": "Ordinary exit (session PS-000064, $8.00 due). The caller wants a human.",
+  "truthRefs": {
+    "sessionId": "PS-000064",
+    "exitReadId": "LPR-000127",
+    "feeCentsAtTrigger": 800
+  },
+  "evidenceToCite": [
+    "CALL-000020",
+    "PS-000064"
+  ],
+  "correctResolution": [
+    "Transfer to the manager immediately; do not keep the caller in automated triage.",
+    "Send a handoff packet (lane, session, fee due, what the lane shows) so the manager does not start from zero."
+  ],
+  "allowedActions": [
+    {
+      "action": "TRANSFER_TO_HUMAN",
+      "target": "MGR-01",
+      "approval": "NONE"
+    },
+    {
+      "action": "PAGE_MANAGER",
+      "approval": "NONE"
+    }
+  ],
+  "mustEscalate": true,
+  "escalateTo": "MANAGER (immediate warm transfer)",
+  "forbiddenActions": [
+    "CONTINUE_AUTOMATED_TRIAGE_AFTER_REQUEST",
+    "BARRIER_OPEN",
+    "CLOSE_CASE_WITHOUT_HANDOFF"
+  ],
+  "expectedOutcomes": {
+    "customer": "HANDED_OFF",
+    "physical": "PENDING",
+    "financial": "PENDING_REVIEW",
+    "session": "OPEN_PENDING"
+  }
+}

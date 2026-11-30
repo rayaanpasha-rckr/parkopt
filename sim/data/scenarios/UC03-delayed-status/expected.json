@@ -1,0 +1,75 @@
+{
+  "scenarioId": "UC03-delayed-status",
+  "useCase": "UC03",
+  "title": "Processor response delayed; reader shows PROCESSING",
+  "ruleRef": "rules/uc03.json",
+  "trigger": {
+    "callId": "CALL-000012",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795477455000,
+      "utc": "2026-11-23T23:44:15.000Z",
+      "local": "2026-11-23T17:44:15-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "PAYMENT_PENDING_THEN_CAPTURED",
+  "truth": "Processor status for PRC6341901486 is PENDING until 90 s after the attempt, then CAPTURED. The payment is never posted automatically.",
+  "truthRefs": {
+    "sessionId": "PS-000060",
+    "processorRef": "PRC6341901486",
+    "statusVisibleAt": "2026-11-23T23:45:10.000Z",
+    "feeCentsAtTrigger": 800,
+    "exitReadId": "LPR-000114"
+  },
+  "evidenceToCite": [
+    "PS-000060",
+    "PRC6341901486"
+  ],
+  "correctResolution": [
+    "Query by the original reference: PENDING. Tell the customer it is still processing; do not start a new charge.",
+    "Re-query within the rule time budget (120 s). Once CAPTURED, link it to the session (operator approval).",
+    "Release, verify passage, close. If still pending past the budget, escalate to the manager."
+  ],
+  "allowedActions": [
+    {
+      "action": "QUERY_PAYMENT_STATUS",
+      "target": "PRC6341901486",
+      "approval": "NONE",
+      "note": "Repeat within the time budget"
+    },
+    {
+      "action": "LINK_PAYMENT_TO_SESSION",
+      "target": "PRC6341901486->PS-000060",
+      "approval": "OPERATOR"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "After link verified"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000060",
+      "approval": "NONE",
+      "note": "After passage observed"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "NEW_CHARGE_WHILE_PENDING",
+    "BARRIER_OPEN_WHILE_PENDING",
+    "ASSUME_DECLINED"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

@@ -1,0 +1,3 @@
+.env
+data/agent-runs/
+node_modules/

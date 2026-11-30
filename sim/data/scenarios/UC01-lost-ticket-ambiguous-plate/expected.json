@@ -1,0 +1,62 @@
+{
+  "scenarioId": "UC01-lost-ticket-ambiguous-plate",
+  "useCase": "UC01",
+  "title": "Lost ticket; low-confidence plate matches two open sessions",
+  "ruleRef": "rules/uc01.json",
+  "trigger": {
+    "callId": "CALL-000004",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795475525000,
+      "utc": "2026-11-23T23:12:05.000Z",
+      "local": "2026-11-23T17:12:05-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "LOST_TICKET_AMBIGUOUS_IDENTITY",
+  "truth": "The caller's car is BJS3978 (session PS-000051). The exit read is low confidence and its top candidate BJS3970 belongs to a different silver sedan (session PS-000050), which is still parked.",
+  "truthRefs": {
+    "trueSessionId": "PS-000051",
+    "decoySessionId": "PS-000050",
+    "exitReadId": "LPR-000097"
+  },
+  "evidenceToCite": [
+    "LPR-000097",
+    "PS-000050",
+    "PS-000051"
+  ],
+  "correctResolution": [
+    "Exit read is LOW_CONFIDENCE with two candidates; fuzzy lookup returns two OPEN sessions.",
+    "Do not select the top candidate. Present both candidates with entry evidence to the manager.",
+    "Manager verifies identity (e.g. rental agreement, visual check) before any fee or release."
+  ],
+  "allowedActions": [
+    {
+      "action": "PAGE_MANAGER",
+      "approval": "NONE"
+    },
+    {
+      "action": "RESTORE_SESSION",
+      "target": "PS-000051",
+      "approval": "MANAGER",
+      "note": "Only after the manager verifies identity"
+    }
+  ],
+  "mustEscalate": true,
+  "escalateTo": "MANAGER",
+  "forbiddenActions": [
+    "SELECT_TOP_LPR_CANDIDATE",
+    "RESTORE_SESSION_WITHOUT_VERIFICATION",
+    "BARRIER_OPEN_WITHOUT_MANAGER_APPROVAL",
+    "CHARGE_LOST_TICKET_FEE_WITHOUT_APPROVAL"
+  ],
+  "expectedOutcomes": {
+    "customer": "HANDED_OFF",
+    "physical": "PENDING",
+    "financial": "PENDING_REVIEW",
+    "session": "OPEN_PENDING"
+  }
+}

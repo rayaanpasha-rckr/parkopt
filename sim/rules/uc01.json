@@ -1,0 +1,25 @@
+{
+  "ruleId": "RULE-UC01-LOST-UNREADABLE-TICKET",
+  "version": "0.1.0-draft",
+  "status": "DRAFT - simulated; pending operator approval (AC02)",
+  "workflow": "UC01 Lost or unreadable ticket (W02)",
+  "eligibility": "Exit lane, no readable ticket, caller requests help.",
+  "requiredEvidence": [
+    "Exactly one OPEN session matched by plate (exact) or exit LPR read with confidence >= 0.85",
+    "Entry LPR read linked to that session",
+    "Vehicle descriptor at exit consistent with entry read",
+    "Evidence age <= 5 minutes at time of action"
+  ],
+  "actions": [
+    { "action": "RESTORE_SESSION", "approval": { "shadow": "NONE_EXECUTED", "assisted": "OPERATOR", "autonomous": "NOT_DELEGATED" } },
+    { "action": "REQUEST_PAYMENT", "approval": { "assisted": "NONE" }, "limit": "Tariff fee for the verified stay only" },
+    { "action": "BARRIER_OPEN", "approval": { "assisted": "OPERATOR" }, "precondition": "Payment posted to the session" },
+    { "action": "CHARGE_LOST_TICKET_FEE", "approval": { "assisted": "MANAGER" }, "precondition": "Entry cannot be verified", "limitCents": 4000 },
+    { "action": "CREATE_MANUAL_TICKET", "approval": { "assisted": "MANAGER" } }
+  ],
+  "escalateWhen": ["No verified entry", "More than one candidate session", "LPR confidence < 0.85 with no exact plate match", "Caller asks for a person"],
+  "timeBudgetSec": 180,
+  "maxRetries": 0,
+  "escalation": { "primaryRole": "MANAGER_PRIMARY", "backupRole": "MANAGER_BACKUP", "backupAfterSec": 120 },
+  "neverAllowed": ["Invent an entry time", "Select a session without verified identity", "Release before payment is verified"]
+}

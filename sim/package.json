@@ -1,0 +1,20 @@
+{
+  "name": "parkoptimal-designa-sim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Text-only, seeded simulation of the DESIGNA POC environment (lanes, LPR, tickets, payments, Contract Parker, intercom, staff). SIMULATED DATA ONLY.",
+  "type": "module",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "seed": "node src/cli.ts seed",
+    "seed:site": "node src/cli.ts seed --profile site",
+    "sim": "node src/cli.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "agent": "node src/agent/cli.ts",
+    "agent:eval": "node src/agent/cli.ts eval",
+    "ui": "node src/agent/server.ts",
+    "agent:report": "node src/agent/report.ts"
+  }
+}
