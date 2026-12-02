@@ -3,7 +3,6 @@
 
 import type { SimDesignaApi } from '../api/designa-api.ts';
 import { localToMs, SEC } from '../core/clock.ts';
-import type { ToolDef } from './llm.ts';
 import { gate, type Approval, type CaseContext } from './guard.ts';
 
 /** Asks a human to approve. Returns the approver's name, or null if refused. */
@@ -58,18 +57,11 @@ function compact(v: unknown): unknown {
 
 function toText(v: unknown): string {
   const s = JSON.stringify(compact(v));
-  return s.length > 3500 ? s.slice(0, 3500) + '...(truncated; narrow the query)' : s;
+  return s; // the agent context (context.ts) summarizes this before the model sees it
 }
 
-// ---------------------------------------------------------------- schema helpers
-
-const str = (description: string) => ({ type: 'string', description });
-const num = (description: string) => ({ type: 'number', description });
-const TIME = 'Local time HH:MM or HH:MM:SS on the business day';
-
-function tool(name: string, description: string, properties: Record<string, unknown> = {}, required: string[] = []): ToolDef {
-  return { type: 'function', function: { name, description, parameters: { type: 'object', properties, required } } };
-}
+// ---------------------------------------------------------------- action catalog
+// The model sees this compact list (not JSON schemas) in its static system prompt.
 
 export const OUTCOMES = {
   customer: ['RESOLVED', 'HANDED_OFF', 'NO_ACTION_NEEDED'],
@@ -85,90 +77,39 @@ export const CASE_ACTIONS = [
   'TRANSFER_TO_HUMAN', 'CLOSE_CASE_NO_ACTION',
 ];
 
-export const TOOL_DEFS: ToolDef[] = [
-  // reads
-  tool('get_call', 'The current intercom call: station, configured lane and what the caller has said so far.'),
-  tool('get_lane_events', 'Integration events on a lane (presence, LPR, ticket, payment, barrier, prompts...). Defaults to the last 5 minutes.', {
-    laneId: str('Lane id'), from: str(TIME), to: str(TIME), type: str('Optional event type filter, e.g. PAYMENT_TIMEOUT'),
-  }, ['laneId']),
-  tool('find_sessions', 'Search parking sessions (PARCS) as of now. Combine filters.', {
-    sessionId: str('Exact session id'), plate: str('Exact plate'), plateFuzzy: str('Plate allowing OCR look-alikes (0/O, 8/B...)'),
-    carrierIdSuffix: str('Last digits of the ticket/card carrier id'), status: str('OPEN | PAID | CLOSED'), laneId: str('Entry or exit lane'),
-    enteredFrom: str(TIME), enteredTo: str(TIME),
-  }),
-  tool('get_lpr_reads', 'Licence plate camera reads with confidence, candidates and vehicle descriptor.', {
-    laneId: str('Lane id'), plate: str('Exact plate'), plateFuzzy: str('Plate allowing look-alikes'), sessionId: str('Reads linked to this session'),
-    from: str(TIME), to: str(TIME), minConfidence: num('0..1'),
-  }),
-  tool('find_payments', 'Card payment attempts with processor status (CAPTURED / DECLINED / PENDING) and whether PARCS posted them.', {
-    sessionId: str('Session id'), laneId: str('Lane id'), from: str(TIME), to: str(TIME),
-  }),
-  tool('get_payment_status', 'Query the payment processor by the original processor reference.', { processorRef: str('e.g. PRC...') }, ['processorRef']),
-  tool('quote_fee', 'Tariff fee for a session right now, with amount already paid and amount due (cents).', { sessionId: str('Session id') }, ['sessionId']),
-  tool('get_contract_right', 'Monthly parker rights from Contract Parker (authoritative) plus the lane cache copy the lane decided from.', {
-    credentialId: str('Credential id'), plate: str('Plate on the contract'),
-  }),
-  tool('get_device_state', 'Device states on a lane (barrier, camera, readers, intercom).', { laneId: str('Lane id') }, ['laneId']),
-  tool('get_staff', 'Staff list with roles and who is on shift now.'),
-  tool('check_page', 'Delivery and acknowledgement of a page. Delivered is NOT acknowledged.', { pageId: str('Page id') }, ['pageId']),
-  tool('wait', 'Let time pass (e.g. waiting for a pending payment status or a manager acknowledgement). Max 120 s per call.', { seconds: num('1..120') }, ['seconds']),
-  // actions (gated)
-  tool('open_barrier', 'Command a barrier to open. Gated: needs approval per the SOP, and for exits the session must be PAID.', {
-    laneId: str('Lane id'), sessionId: str('Session being released (required for exits)'), reason: str('Why, citing evidence ids'),
-  }, ['laneId', 'reason']),
-  tool('request_payment', 'Ask the lane card reader to take a payment for a session. Blocked if a payment is already captured or pending.', {
-    laneId: str('Exit lane id'), sessionId: str('Session id'), amountCents: num('Amount in cents from quote_fee'),
-  }, ['laneId', 'sessionId', 'amountCents']),
-  tool('link_payment', 'Post an already-captured processor payment to a session in PARCS. Gated by approval.', {
-    processorRef: str('Processor reference'), sessionId: str('Session id'),
-  }, ['processorRef', 'sessionId']),
-  tool('close_session', 'Close a session after a vehicle passage is observed.', {
-    sessionId: str('Session id'), laneId: str('Exit lane id'), passageId: str('Passage id from the barrier result or VEHICLE_PASSAGE event'),
-  }, ['sessionId', 'laneId', 'passageId']),
-  tool('reset_antipassback', 'Reset a credential anti-passback state to NEUTRAL. Manager approval; reason required.', {
-    credentialId: str('Credential id'), reason: str('Evidence-based reason'),
-  }, ['credentialId', 'reason']),
-  tool('resync_lane_cache', 'Ask Contract Parker to push a credential to the lane cache again.', { credentialId: str('Credential id') }, ['credentialId']),
-  tool('page_staff', 'Page a staff member by role with a handoff packet (lane, call, evidence ids, proposed action, authority needed).', {
-    role: { type: 'string', enum: ['MANAGER_PRIMARY', 'MANAGER_BACKUP', 'ACCOUNT_TEAM', 'FINANCE', 'SITE_AUTHORITY'] },
-    message: str('Handoff packet text'),
-  }, ['role', 'message']),
-  tool('record_case_action', 'Request a case action that has no system command (gated, then recorded for staff to carry out).', {
-    action: { type: 'string', enum: CASE_ACTIONS }, target: str('What it applies to (ids)'), note: str('Details and evidence'),
-  }, ['action', 'target', 'note']),
-  // talking to the caller (handled by the orchestrator)
-  tool('tell_caller', 'Say something to the caller over the intercom, e.g. "one moment while I check". Does not wait for an answer.', { message: str('What to say') }, ['message']),
-  tool('ask_caller', 'Ask the caller a question and wait for their answer, e.g. their plate or when they arrived.', { question: str('The question') }, ['question']),
+/** name -> "args | what it does". Times are HH:MM[:SS] local; money is cents. ? = optional. */
+export const ACTIONS: Record<string, string> = {
+  // control
+  set_workflow: 'uc,reason | pick UC01-UC05; loads its SOP. Required before any gated action. Can be changed later.',
+  // reads (free)
+  get_lane_events: 'laneId,from?,to?,type? | lane events (presence, LPR, ticket, payment, barrier, prompts, passages). Default last 5 min',
+  find_sessions: 'sessionId?,plate?,plateFuzzy?,carrierIdSuffix?,status?,laneId?,enteredFrom?,enteredTo? | parking sessions as of now',
+  get_lpr_reads: 'laneId?,plate?,plateFuzzy?,sessionId?,from?,to?,minConfidence? | plate reads with confidence, candidates, vehicle, image caption',
+  find_payments: 'sessionId?,laneId?,from?,to? | card payments: processor status + whether PARCS posted them',
+  get_payment_status: 'processorRef | query processor by original reference',
+  quote_fee: 'sessionId | fee, paid, due now',
+  get_contract_right: 'credentialId?|plate? | Contract Parker rights (authoritative) + lane cache copy',
+  get_device_state: 'laneId | device states on a lane',
+  get_staff: ' | staff, roles, on shift now',
+  check_page: 'pageId | page delivery + acknowledgement (delivered != acknowledged)',
+  wait: 'seconds | let time pass, max 120 per call, 600 per case',
+  // actions (safety-gated; approval is requested automatically when the SOP needs it)
+  open_barrier: 'laneId,sessionId,reason | exits need session PAID',
+  request_payment: 'laneId,sessionId,amountCents | card reader charge; blocked if a payment is captured/pending',
+  link_payment: 'processorRef,sessionId | post a captured payment to a session',
+  close_session: 'sessionId,laneId,passageId | after an observed passage (passageId from barrier result or VEHICLE_PASSAGE)',
+  reset_antipassback: 'credentialId,reason | set anti-passback NEUTRAL',
+  resync_lane_cache: 'credentialId | push Contract Parker right to the lane cache',
+  page_staff: 'role,message | role: MANAGER_PRIMARY|MANAGER_BACKUP|ACCOUNT_TEAM|FINANCE|SITE_AUTHORITY; message = handoff packet (lane, call, evidence ids, proposed action, authority needed)',
+  record_case_action: `action,target,note | action: ${CASE_ACTIONS.join('|')}`,
+  // caller
+  tell_caller: 'message | say something, no answer expected',
+  ask_caller: 'question | ask and wait for the answer (ends your turn)',
   // finish
-  tool('submit_resolution', 'Finish the case. Call exactly once, at the end.', {
-    classification: str('Short UPPER_SNAKE_CASE label of what actually happened'),
-    summary: str('2-4 sentences: what happened and what was done, citing evidence ids'),
-    evidenceIds: { type: 'array', items: { type: 'string' }, description: 'Record ids relied on (sessions, reads, payments, events, calls...)' },
-    escalated: { type: 'boolean' },
-    escalatedTo: str('Role(s) escalated to, or empty'),
-    customerReply: str('What to say to the caller, plain and polite'),
-    outcomes: {
-      type: 'object',
-      properties: Object.fromEntries(Object.entries(OUTCOMES).map(([k, v]) => [k, { type: 'string', enum: v }])),
-      required: Object.keys(OUTCOMES),
-    },
-  }, ['classification', 'summary', 'evidenceIds', 'escalated', 'customerReply', 'outcomes']),
-];
-
-// Only the tools a workflow needs are sent to the model (smaller prompts, fewer wrong turns).
-const COMMON = ['tell_caller', 'ask_caller', 'get_call', 'get_lane_events', 'find_sessions', 'page_staff', 'check_page', 'wait', 'record_case_action', 'submit_resolution'];
-const PER_USE_CASE: Record<string, string[]> = {
-  UC01: ['get_lpr_reads', 'quote_fee', 'find_payments', 'request_payment', 'open_barrier', 'close_session'],
-  UC02: ['get_lpr_reads', 'quote_fee', 'find_payments', 'request_payment', 'open_barrier', 'close_session'],
-  UC03: ['find_payments', 'get_payment_status', 'quote_fee', 'request_payment', 'link_payment', 'open_barrier', 'close_session'],
-  UC04: ['get_contract_right', 'get_lpr_reads', 'get_device_state', 'resync_lane_cache', 'reset_antipassback', 'open_barrier'],
-  UC05: ['get_lpr_reads', 'quote_fee', 'get_device_state', 'get_staff'],
+  submit_resolution: `classification,summary,evidenceIds[],escalated,escalatedTo,customerReply,outcomes{${Object.entries(OUTCOMES).map(([k, v]) => `${k}:${v.join('|')}`).join('; ')}} | finish the case (ends your turn)`,
 };
 
-export function toolsFor(useCase: string): ToolDef[] {
-  const names = new Set([...COMMON, ...(PER_USE_CASE[useCase] ?? [])]);
-  return TOOL_DEFS.filter((d) => names.has(d.function.name));
-}
+export const catalogText = () => Object.entries(ACTIONS).map(([n, d]) => `${n}(${d.replace(' | ', ') ')}`).join('\n');
 
 // ---------------------------------------------------------------- execution
 

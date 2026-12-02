@@ -80,29 +80,35 @@ Fields starting with `_sim` are simulator truth and are never returned by the AP
 
 ## AI agent (orchestration layer)
 
-`src/agent/` handles an intercom call end to end with an open model over any OpenAI-compatible API
-(default: Groq). No dependencies.
+`src/agent/` handles an intercom call end to end with OpenAI (default `gpt-5-nano`, the cheapest OpenAI text model; reasoning effort `low`). No dependencies.
 
-1. **Triage**: the caller's words plus the last 3 minutes of lane events go to the model, which picks UC01-UC05.
-2. **SOP**: `rules/ucXX.json` for that use case goes into the agent's instructions.
-3. **Resolve**: the model investigates with read tools, acts with action tools, then submits a resolution.
+1. **Trigger** (`plates.ts`): when the caller opens the chat, the latest LPR reads on the station's lane (since the last
+   car drove off) are shown. One car: "is this yours?". Several cars, or a low-confidence read with OCR look-alikes:
+   "which one is yours?". None: the caller types it. "Not sure" is allowed and recorded as such.
+2. **Action loop** (`orchestrator.ts`): each turn the model gets a static system prompt (workflows, action catalog,
+   rules; identical on every call, so OpenAI caches it) plus a compact case state: time, confirmed plate, current lane
+   transaction, the chosen workflow's SOP, the dialog, and one line per action already taken. It replies
+   `{"why":"...","do":[{"a":"<action>","p":{...}}]}` with up to 4 actions; code runs them and asks again until
+   `submit_resolution`. The first action is usually `set_workflow` (UC01-UC05), which loads `rules/ucXX.json`.
+3. **Compact context** (`context.ts`): every API result is reduced to one line that keeps ids and decision fields
+   (roughly 400 tokens of case state per turn, instead of raw JSON and an ever-growing chat history).
 4. **Safety gate** (`guard.ts`): every action is checked in code. Actions outside the SOP are blocked, approvals
    come from the SOP (OPERATOR / MANAGER asks a human), and hard rules are enforced: no new charge while a
    payment is captured or pending, no exit release unless the session is PAID, barrier only on the case lane.
 
 ```
-$env:GROQ_API_KEY = "..."                     # PowerShell; optional LLM_MODEL, LLM_BASE_URL
+# sim/.env: OPENAI_API_KEY=...  optional OPENAI_MODEL, OPENAI_REASONING (minimal|low|medium|high), OPENAI_BASE_URL
 node src/agent/cli.ts run UC03-timeout-after-capture            # you approve/deny actions at the prompt
 node src/agent/cli.ts ask --station ICM-X01 --at 17:40 --text "I lost my ticket"
 node src/agent/cli.ts eval                                      # all 22 scenarios, scored vs the answer keys
 node src/agent/cli.ts eval --only UC03 --approve none           # what happens if humans refuse everything
 ```
 
-**Web UI:** `npm run ui`, then open http://localhost:3000. It's just a chat box: describe your problem as the customer.
-The first message is matched to the closest of the 22 planted situations, so the lane really has that problem; approvals appear inline.
-The full staff view (AI steps, approvals, escalations, take over the call) is at http://localhost:3000/console.
+**Web UI:** `npm run ui`, then open http://localhost:3000. Pick a situation (top right; `?s=<scenarioId>` also works),
+press Start, confirm your plate, then describe the problem. Routine OPERATOR approvals are automatic on this page;
+manager decisions show Approve / Decline. The staff view (AI steps, approvals, escalations, take over the call) is at
+http://localhost:3000/console.
 
-The agent never reads `expected.json`; the eval reads it only afterwards to score. Runs don't change `data/`
-unless you pass `--save`. Eval reports go to `data/agent-runs/`.
-Gemini: put `GEMINI_API_KEY=...` in `.env` (defaults to `gemini-3.5-flash-lite,gemini-3.8-flash`, falling back when one is overloaded; override with `LLM_MODEL`).
-To run offline later: `LLM_BASE_URL=http://localhost:11434/v1` and `LLM_MODEL=qwen3:8b` (Ollama).
+The agent never reads `expected.json`; the eval reads it only afterwards to score. CLI runs and evals have no caller
+to confirm a plate, so the agent gets the lane's reads marked as unconfirmed. Runs don't change `data/` unless you
+pass `--save`. Eval reports go to `data/agent-runs/`.

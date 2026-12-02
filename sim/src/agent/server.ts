@@ -12,7 +12,8 @@ import { localToMs, SEC, stamp } from '../core/clock.ts';
 import { createSim } from '../core/sim.ts';
 import { loadScenarioIndex, loadWorld } from '../store.ts';
 import { currentLaneSession } from './guard.ts';
-import { chat, llmConfig } from './llm.ts';
+import { llmConfig } from './llm.ts';
+import { confirmPlate, plateOptions, type PlateOption } from './plates.ts';
 import { AgentCase, type AgentEvent } from './orchestrator.ts';
 
 try {
@@ -36,6 +37,9 @@ interface Session {
   staffId: string | null; // staff member on the call
   pages: string[]; // page ids sent by the AI
   staffActions: number;
+  started: boolean; // agent started (on the caller's first message)
+  plates: PlateOption[]; // vehicles the lane camera read when the call opened
+  plateDone: boolean; // caller confirmed (or skipped) their plate
 }
 
 let session: Session | null = null;
@@ -55,7 +59,7 @@ function sendState(): void {
   const a = session.agent;
   send({
     kind: 'state', busy: session.busy, mode: session.mode, staffId: session.staffId, now: session.api.now().local.slice(11, 19),
-    useCase: a.useCase, waitingForCaller: !!a.pendingAsk, resolved: !!a.resolution, pendingApprovals: approvals.size,
+    useCase: a.useCase, waitingForCaller: !!a.pendingAsk, started: session.started, plateDone: session.plateDone, resolved: !!a.resolution, pendingApprovals: approvals.size,
   });
 }
 
@@ -96,9 +100,19 @@ function setupInfo() {
   return { stations: world.facility.intercomStations, scenarios, staff, model: cfg.model, baseUrl: cfg.baseUrl, local: cfg.local, hasKey: cfg.local || !!cfg.apiKey };
 }
 
-function startCall(body: { scenarioId?: string; stationId?: string; at?: string; text?: string; autoOperator?: boolean }): void {
-  const text = (body.text ?? '').trim();
-  if (!text) throw new Error('Say something to start the call.');
+interface NewCall {
+  scenarioId?: string;
+  stationId?: string;
+  at?: string;
+  autoOperator?: boolean;
+}
+
+/**
+ * Opens a call on a fresh copy of the world. With a scenario, the clock is set to the moment that
+ * scenario's caller pressed the intercom, so the lane really has that problem. The agent is created
+ * but not started: it starts on the caller's first message.
+ */
+function openCall(body: NewCall): Session {
   session?.agent.stop();
   cancelApprovals();
 
@@ -106,28 +120,24 @@ function startCall(body: { scenarioId?: string; stationId?: string; at?: string;
   const api = new SimDesignaApi(createSim(world, `ui:${Date.now()}`));
   let stationId = body.stationId ?? 'ICM-X01';
   let startMs: number;
-  let nowMs: number;
   if (body.scenarioId) {
     const row = loadScenarioIndex().find((s) => s.scenarioId === body.scenarioId);
     if (!row) throw new Error(`Unknown scenario ${body.scenarioId}`);
     const orig = world.calls.find((c) => c.callId === row.callId)!;
     stationId = orig.stationId;
     startMs = orig.startedAt.ms;
-    nowMs = startMs + (Math.max(0, ...orig.transcript.map((l) => l.offsetSec)) + 1) * SEC;
   } else {
     const at = body.at ?? '17:30';
     startMs = localToMs(world.meta.businessDate, at.length === 5 ? `${at}:00` : at, world.facility.tz);
-    nowMs = startMs + 5 * SEC;
   }
   const st = world.facility.intercomStations.find((s) => s.stationId === stationId);
   if (!st) throw new Error(`Unknown station ${stationId}`);
   const callId = `CALL-LIVE-${String(Date.now()).slice(-5)}`;
   world.calls.push({
     callId, stationId, configuredLaneId: st.configuredLaneId, startedAt: stamp(startMs, world.facility.tz),
-    endedAt: stamp(startMs + 30 * 60 * SEC, world.facility.tz), channel: 'INTERCOM', mediaRef: 'typed',
-    transcript: [{ offsetSec: 0, speaker: 'CALLER', text }],
+    endedAt: stamp(startMs + 30 * 60 * SEC, world.facility.tz), channel: 'INTERCOM', mediaRef: 'typed', transcript: [],
   });
-  api.setNow(nowMs);
+  api.setNow(startMs + 2 * SEC);
   const caseRef = `CASE-${callId.slice(10)}`;
 
   const agent = new AgentCase(api, {
@@ -165,53 +175,58 @@ function startCall(body: { scenarioId?: string; stationId?: string; at?: string;
         sendState();
       }),
   });
-  session = { api, agent, laneId: st.configuredLaneId, caseRef, busy: false, mode: 'ai', staffId: null, pages: [], staffActions: 0 };
+  const lane = world.facility.lanes.find((l) => l.laneId === st.configuredLaneId);
+  session = {
+    api, agent, laneId: st.configuredLaneId, caseRef, busy: false, mode: 'ai', staffId: null, pages: [], staffActions: 0,
+    started: false, plates: plateOptions(api, st.configuredLaneId), plateDone: false,
+  };
   history = [];
-  send({ kind: 'call-started', callId, caseRef, stationId, laneId: st.configuredLaneId, scenarioId: body.scenarioId ?? null, now: api.now().local.slice(11, 19) });
+  send({
+    kind: 'call-started', callId, caseRef, stationId, laneId: st.configuredLaneId, laneName: lane?.name ?? st.configuredLaneId,
+    direction: lane?.direction ?? null, scenarioId: body.scenarioId ?? null, now: api.now().local.slice(11, 19),
+  });
+  return session;
+}
+
+/** Caller's words: the first message starts the agent, later ones continue it. */
+function callerMessage(s: Session, text: string): void {
   send({ kind: 'caller', text });
-  void run(() => agent.start());
+  if (s.mode !== 'ai') return; // a staff member is on the call
+  if (!s.started) {
+    s.started = true;
+    const call = s.api.w.calls.find((c) => c.callId === s.agent.o.callId)!;
+    s.api.advance(3 * SEC);
+    call.transcript.push({ offsetSec: Math.round((s.api.now().ms - call.startedAt.ms) / SEC), speaker: 'CALLER', text });
+    void run(() => s.agent.start());
+  } else void run(() => s.agent.callerSays(text));
 }
 
-// ---------------------------------------------------------------- chat-only start
-
-/**
- * Chat page: the customer only types. Pick the planted situation (scenario) that best matches their
- * first message, so the lane really has that problem. Falls back to free play when nothing fits.
- */
-async function pickScenario(text: string): Promise<{ scenarioId: string; title: string } | null> {
-  const list = setupInfo().scenarios;
-  const menu = list.map((s) => `${s.scenarioId}: ${s.title}. Original caller said: "${s.callerText}"`).join('\n');
-  const prompt = `A customer at a parking lane intercom typed the message below. Pick the ONE situation from the list that best matches it.
-If the message describes no parking problem at all (e.g. just "hi"), answer "NONE".
-
-Situations:
-${menu}
-
-Customer message: "${text}"
-
-Reply with JSON only: {"scenarioId":"<id from the list, or NONE>"}`;
-  try {
-    const r = await chat(llmConfig(), { messages: [{ role: 'user', content: prompt }], json: true });
-    const id = String(JSON.parse(r.message.content ?? '{}').scenarioId ?? '');
-    const hit = list.find((s) => s.scenarioId === id);
-    return hit ? { scenarioId: hit.scenarioId, title: hit.title } : null;
-  } catch {
-    return null;
-  }
+/** Staff console start: open the call and start the agent with the caller's first words (plate not asked). */
+function startCall(body: NewCall & { text?: string }): void {
+  const text = (body.text ?? '').trim();
+  if (!text) throw new Error('Say something to start the call.');
+  const s = openCall(body);
+  s.plateDone = true;
+  callerMessage(s, text);
 }
 
-let chatStarting = false;
-async function chatStart(text: string, autoOperator: boolean): Promise<void> {
-  if (!text.trim()) throw new Error('Say something to start.');
-  if (chatStarting) throw new Error('Already connecting. One moment.');
-  chatStarting = true;
-  try {
-    const pick = await pickScenario(text);
-    startCall({ scenarioId: pick?.scenarioId, stationId: 'ICM-X01', at: '17:30', text, autoOperator });
-    send({ kind: 'situation', scenarioId: pick?.scenarioId ?? null, title: pick?.title ?? 'No planted problem (free play)' });
-  } finally {
-    chatStarting = false;
-  }
+// ---------------------------------------------------------------- chat start: LPR-first
+
+function chatStart(body: NewCall): void {
+  const s = openCall({ ...body, autoOperator: body.autoOperator !== false });
+  // Trigger: show the vehicles the lane camera just read and let the caller confirm theirs.
+  send({ kind: 'plates', options: s.plates.map((o) => ({ plate: o.plate, vehicle: o.vehicle, at: o.at })) });
+  sendState();
+}
+
+function chatPlate(answer: string | null): void {
+  const s = session!;
+  if (s.plateDone) throw new Error('Plate already confirmed.');
+  const c = confirmPlate(s.plates, answer);
+  s.agent.o.plate = c;
+  s.plateDone = true;
+  send({ kind: 'plate-confirmed', status: c.status, plate: c.plate });
+  sendState();
 }
 
 // ---------------------------------------------------------------- staff actions
@@ -294,8 +309,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'POST') return json(res, 404, { error: 'Not found' });
     const body = await readBody(req);
 
-    if (p === '/api/chat-start') {
-      await chatStart(String(body.text ?? ''), body.autoOperator !== false);
+    if (p === '/api/chat/start') {
+      chatStart({ scenarioId: body.scenarioId ? String(body.scenarioId) : undefined, autoOperator: body.autoOperator !== false });
       return json(res, 200, { ok: true });
     }
     if (p === '/api/start') {
@@ -309,8 +324,12 @@ const server = http.createServer(async (req, res) => {
       const t = String(body.text ?? '').trim();
       if (!t) return json(res, 400, { error: 'Empty message.' });
       if (s.mode === 'ai' && s.busy) return json(res, 409, { error: 'The agent is still working. Wait for it.' });
-      send({ kind: 'caller', text: t });
-      if (s.mode === 'ai') void run(() => s.agent.callerSays(t)); // otherwise a staff member is on the call
+      if (!s.plateDone) return json(res, 409, { error: 'Confirm your plate first.' });
+      callerMessage(s, t);
+      return json(res, 200, { ok: true });
+    }
+    if (p === '/api/chat/plate') {
+      chatPlate(typeof body.plate === 'string' ? body.plate : null);
       return json(res, 200, { ok: true });
     }
     if (p === '/api/approve') {

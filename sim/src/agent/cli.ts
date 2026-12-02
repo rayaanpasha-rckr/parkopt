@@ -2,7 +2,7 @@
 //   node src/agent/cli.ts run <scenarioId> [--approve ask|all|none] [--save]
 //   node src/agent/cli.ts ask --station ICM-X01 --at 17:40 --text "I lost my ticket" [--approve ...]
 //   node src/agent/cli.ts eval [--only UC03] [--approve all|none]
-// Env: GROQ_API_KEY (or LLM_API_KEY), optional LLM_BASE_URL, LLM_MODEL. See src/agent/llm.ts.
+// Env: OPENAI_API_KEY, optional OPENAI_MODEL, OPENAI_REASONING, OPENAI_BASE_URL. See src/agent/llm.ts.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +17,7 @@ import { handleCall, type CaseResult } from './orchestrator.ts';
 import type { Approver } from './tools.ts';
 import { score } from './score.ts';
 
-// Load sim/.env if present (GROQ_API_KEY, LLM_MODEL, LLM_BASE_URL). Real environment variables win.
+// Load sim/.env if present (OPENAI_API_KEY, OPENAI_MODEL...). Real environment variables win.
 try {
   process.loadEnvFile(path.resolve(import.meta.dirname, '../../.env'));
 } catch { /* no .env file: use the environment */ }
@@ -47,7 +47,7 @@ function startCall(api: SimDesignaApi, world: World, callId: string): void {
 }
 
 function printResult(r: CaseResult): void {
-  console.log(`\n=== ${r.caseRef}  ${r.useCase}  (${r.steps} steps, ${r.tokens.prompt + r.tokens.completion} tokens)`);
+  console.log(`\n=== ${r.caseRef}  ${r.useCase}  (${r.steps} turns, ${r.tokens.prompt} in / ${r.tokens.cached} cached / ${r.tokens.completion} out tokens)`);
   if (r.error) console.log(`ERROR: ${r.error}`);
   for (const a of r.actions) console.log(`  ${a.at} ${a.action.padEnd(24)} ${a.gate.padEnd(22)} ${a.executed ? 'executed' : a.reason ?? ''}`);
   if (r.resolution) {

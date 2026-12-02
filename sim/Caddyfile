@@ -1,0 +1,11 @@
+# DOMAIN: a real domain, or <ip-with-dashes>.sslip.io (e.g. 1-2-3-4.sslip.io) for a free certificate.
+# DEMO_PASS_HASH: run  docker run --rm caddy:2-alpine caddy hash-password --plaintext 'yourpass'
+#   In .env, write each $ in the hash as $$.
+{$DOMAIN} {
+	basic_auth {
+		{$DEMO_USER} {$DEMO_PASS_HASH}
+	}
+	reverse_proxy app:3000 {
+		flush_interval -1
+	}
+}

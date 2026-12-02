@@ -1,0 +1,27 @@
+# Demo stack: app + Caddy (HTTPS + password).
+#   1. cp .env.example .env   and set OPENAI_API_KEY
+#   2. set DOMAIN and DEMO_USER / DEMO_PASS_HASH in .env (see Caddyfile)
+#   3. docker compose up -d --build
+services:
+  app:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
