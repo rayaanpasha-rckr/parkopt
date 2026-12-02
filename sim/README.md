@@ -80,7 +80,7 @@ Fields starting with `_sim` are simulator truth and are never returned by the AP
 
 ## AI agent (orchestration layer)
 
-`src/agent/` handles an intercom call end to end with OpenAI (default `gpt-5-nano`, the cheapest OpenAI text model; reasoning effort `low`). No dependencies.
+`src/agent/` handles an intercom call end to end with OpenAI (default `gpt-6-luna`, the cheapest non-deprecated OpenAI text model; reasoning effort `low`). No dependencies.
 
 1. **Trigger** (`plates.ts`): when the caller opens the chat, the latest LPR reads on the station's lane (since the last
    car drove off) are shown. One car: "is this yours?". Several cars, or a low-confidence read with OCR look-alikes:

@@ -1,6 +1,6 @@
 // OpenAI client: one JSON-mode chat completion per agent decision. No dependencies.
 //   OPENAI_API_KEY     required
-//   OPENAI_MODEL       default gpt-5-nano (cheapest OpenAI text model: $0.05 in / $0.005 cached / $0.40 out per 1M)
+//   OPENAI_MODEL       default gpt-6-luna (cheapest non-deprecated OpenAI text model: $0.10 in / $0.01 cached / $0.50 out per 1M)
 //   OPENAI_REASONING   reasoning effort for gpt-5 / o-series models: minimal | low | medium | high (default low)
 //   OPENAI_BASE_URL    default https://api.openai.com/v1 (any OpenAI-compatible endpoint works)
 //
@@ -34,7 +34,7 @@ export function llmConfig(): LlmConfig {
   return {
     baseUrl,
     apiKey: process.env.OPENAI_API_KEY,
-    model: process.env.OPENAI_MODEL ?? 'gpt-5-nano',
+    model: process.env.OPENAI_MODEL ?? 'gpt-6-luna',
     reasoning: process.env.OPENAI_REASONING ?? 'low',
     local,
   };
