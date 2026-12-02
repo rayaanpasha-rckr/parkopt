@@ -31,7 +31,13 @@ export interface GenerateResult {
   dataQuality: DataQualityNote[];
 }
 
-export function generateWorld(seed = 42, profile: Profile = 'lab'): GenerateResult {
+/**
+ * `only` limits the injected exceptions to the given scenario ids (the chat simulator injects just the
+ * one situation the user picked). Omitted: every scenario, as written to data/.
+ */
+export function generateWorld(seed = 42, profile: Profile = 'lab', only?: string[]): GenerateResult {
+  const factories = only ? ALL_SCENARIOS.filter((f) => only.includes(f.id)) : ALL_SCENARIOS;
+  if (only && factories.length !== new Set(only).size) throw new Error(`Unknown scenario in: ${only.join(', ')}`);
   const tz = DEFAULT_TZ;
   const { facility, devices } = buildFacility(profile, tz);
   const world: World = {
@@ -64,13 +70,13 @@ export function generateWorld(seed = 42, profile: Profile = 'lab'): GenerateResu
 
   // Scenario trigger slots, 4 minutes apart from 17:00. Baseline traffic avoids +/-90 s around each.
   const first = at(sim, FIRST_SLOT);
-  const slots = ALL_SCENARIOS.map((_, i) => first + i * SLOT_SPACING_MS);
+  const slots = factories.map((_, i) => first + i * SLOT_SPACING_MS);
   const isReserved = (ms: number) => slots.some((s) => ms > s - 90 * SEC && ms < s + 90 * SEC);
 
   const size = profile === 'lab' ? { transients: 40, monthlies: 12 } : { transients: 160, monthlies: 48 };
   generateBaseline(fork(sim, 'baseline'), { ...size, isReserved });
 
-  const scenarios = ALL_SCENARIOS.map((f, i) => runScenario(fork(sim, `scenario:${f.id}`), f, slots[i]));
+  const scenarios = factories.map((f, i) => runScenario(fork(sim, `scenario:${f.id}`), f, slots[i]));
 
   emitNightlySync(sim);
   const dataQuality = injectDataQuality(fork(sim, 'data-quality'), first - 30 * MIN);

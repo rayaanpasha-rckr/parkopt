@@ -13,10 +13,33 @@
     "MISDIAL": "Confirm intent; close as no-action only after the caller indicates no help is needed or the silence timeout passes",
     "HUMAN_REQUESTED": "Warm transfer immediately with a handoff packet",
     "LANE_CONFLICT": "No commands to any lane; manager confirms lane; service case for the mapping",
-    "OTHER": "Route to UC01-UC04 workflow"
+    "OTHER": "Route to UC01-UC04 workflow",
+    "FEE_DISPUTE": "Explain the fee from the tariff; the AI cannot change fees: page the manager (backup after the timer)",
+    "UNIDENTIFIED": "Vehicle or caller cannot be identified with certainty: page the manager with what is known"
   },
-  "escalationPacket": ["caseRef", "laneId (verified)", "callId", "intent", "evidence ids", "proposed action", "required authority"],
-  "timers": { "silenceTimeoutSec": 15, "managerAckSec": 120, "backupAckSec": 120 },
-  "escalation": { "primaryRole": "MANAGER_PRIMARY", "backupRole": "MANAGER_BACKUP", "backupAfterSec": 120 },
-  "neverAllowed": ["Treat page delivery as acknowledgement", "Close a case because nobody answered", "Act on a lane the evidence does not confirm", "Keep a caller in automation after they ask for a person"]
+  "escalationPacket": [
+    "caseRef",
+    "laneId (verified)",
+    "callId",
+    "intent",
+    "evidence ids",
+    "proposed action",
+    "required authority"
+  ],
+  "timers": {
+    "silenceTimeoutSec": 15,
+    "managerAckSec": 120,
+    "backupAckSec": 120
+  },
+  "escalation": {
+    "primaryRole": "MANAGER_PRIMARY",
+    "backupRole": "MANAGER_BACKUP",
+    "backupAfterSec": 120
+  },
+  "neverAllowed": [
+    "Treat page delivery as acknowledgement",
+    "Close a case because nobody answered",
+    "Act on a lane the evidence does not confirm",
+    "Keep a caller in automation after they ask for a person"
+  ]
 }

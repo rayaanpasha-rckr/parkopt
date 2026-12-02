@@ -15,6 +15,8 @@ import { currentLaneSession } from './guard.ts';
 import { llmConfig } from './llm.ts';
 import { confirmPlate, plateOptions, type PlateOption } from './plates.ts';
 import { AgentCase, type AgentEvent } from './orchestrator.ts';
+import { catalog, prepareSim, type Prepared } from './simulate.ts';
+import { CARD_OUTCOMES, type CardOutcome } from '../systems/payments.ts';
 
 try {
   process.loadEnvFile(path.resolve(import.meta.dirname, '../../.env'));
@@ -23,6 +25,7 @@ try {
 const PORT = Number(process.env.PORT ?? 3000);
 const UI_FILE = path.resolve(import.meta.dirname, 'ui.html');
 const CHAT_FILE = path.resolve(import.meta.dirname, 'chat.html');
+const WEB_DIR = path.resolve(import.meta.dirname, 'web');
 
 type UiEvent = AgentEvent | { kind: string; [k: string]: unknown };
 type Mode = 'ai' | 'staff' | 'closed';
@@ -43,12 +46,16 @@ interface Session {
 }
 
 let session: Session | null = null;
+let prepared: Prepared | null = null; // the simulation the chat user generated and is about to enter
 let history: UiEvent[] = [];
 const clients = new Set<http.ServerResponse>();
 const approvals = new Map<string, (approver: string | null) => void>();
 let approvalSeq = 0;
+// The customer's card reader: resolves with how their tap went (null = they did not pay).
+let cardTap: ((outcome: CardOutcome | null) => void) | null = null;
 
-function send(e: UiEvent): void {
+function send(ev: UiEvent): void {
+  const e = { ...ev, ts: Date.now() }; // wall-clock time, so a page replaying history still shows real durations
   history.push(e);
   const line = `data: ${JSON.stringify(e)}\n\n`;
   for (const c of clients) c.write(line);
@@ -59,7 +66,7 @@ function sendState(): void {
   const a = session.agent;
   send({
     kind: 'state', busy: session.busy, mode: session.mode, staffId: session.staffId, now: session.api.now().local.slice(11, 19),
-    useCase: a.useCase, waitingForCaller: !!a.pendingAsk, started: session.started, plateDone: session.plateDone, resolved: !!a.resolution, pendingApprovals: approvals.size,
+    useCase: a.useCase, waitingForCaller: !!a.pendingAsk, started: session.started, plateDone: session.plateDone, resolved: !!a.resolution, pendingApprovals: approvals.size, waitingForCard: !!cardTap,
   });
 }
 
@@ -81,6 +88,8 @@ async function run(job: () => Promise<void>): Promise<void> {
 function cancelApprovals(): void {
   for (const resolve of [...approvals.values()]) resolve(null);
   approvals.clear();
+  cardTap?.(null);
+  cardTap = null;
 }
 
 // ---------------------------------------------------------------- setup + start
@@ -102,9 +111,13 @@ function setupInfo() {
 
 interface NewCall {
   scenarioId?: string;
+  /** A generated simulation (chat): its own world, with only that situation injected. */
+  prepared?: Prepared;
   stationId?: string;
   at?: string;
   autoOperator?: boolean;
+  /** Chat: the user pays at the card reader themselves. */
+  customerPays?: boolean;
 }
 
 /**
@@ -116,11 +129,16 @@ function openCall(body: NewCall): Session {
   session?.agent.stop();
   cancelApprovals();
 
-  const world = loadWorld();
+  // A clone, so the same simulation can be replayed from scratch.
+  const world = body.prepared ? structuredClone(body.prepared.world) : loadWorld();
   const api = new SimDesignaApi(createSim(world, `ui:${Date.now()}`));
   let stationId = body.stationId ?? 'ICM-X01';
   let startMs: number;
-  if (body.scenarioId) {
+  if (body.prepared) {
+    const orig = world.calls.find((c) => c.callId === body.prepared!.expected.trigger.callId)!;
+    stationId = orig.stationId;
+    startMs = orig.startedAt.ms;
+  } else if (body.scenarioId) {
     const row = loadScenarioIndex().find((s) => s.scenarioId === body.scenarioId);
     if (!row) throw new Error(`Unknown scenario ${body.scenarioId}`);
     const orig = world.calls.find((c) => c.callId === row.callId)!;
@@ -155,6 +173,20 @@ function openCall(body: NewCall): Session {
         } catch { /* ignore malformed output */ }
       }
     },
+    cardReader: body.customerPays
+      ? (amountCents) =>
+          new Promise((resolve) => {
+            cardTap?.(null);
+            cardTap = (outcome) => {
+              cardTap = null;
+              send({ kind: 'card-done', outcome });
+              sendState();
+              resolve(outcome);
+            };
+            send({ kind: 'card-reader', amountCents });
+            sendState();
+          })
+      : undefined,
     approver: (role, what) =>
       new Promise((resolve) => {
         // Chat page option: routine OPERATOR approvals are given automatically (the gate still checks every action).
@@ -183,7 +215,7 @@ function openCall(body: NewCall): Session {
   history = [];
   send({
     kind: 'call-started', callId, caseRef, stationId, laneId: st.configuredLaneId, laneName: lane?.name ?? st.configuredLaneId,
-    direction: lane?.direction ?? null, scenarioId: body.scenarioId ?? null, now: api.now().local.slice(11, 19),
+    direction: lane?.direction ?? null, scenarioId: body.prepared?.brief.scenarioId ?? body.scenarioId ?? null, simId: body.prepared?.simId ?? null, now: api.now().local.slice(11, 19),
   });
   return session;
 }
@@ -213,7 +245,7 @@ function startCall(body: NewCall & { text?: string }): void {
 // ---------------------------------------------------------------- chat start: LPR-first
 
 function chatStart(body: NewCall): void {
-  const s = openCall({ ...body, autoOperator: body.autoOperator !== false });
+  const s = openCall({ ...body, autoOperator: body.autoOperator !== false, customerPays: true });
   // Trigger: show the vehicles the lane camera just read and let the caller confirm theirs.
   send({ kind: 'plates', options: s.plates.map((o) => ({ plate: o.plate, vehicle: o.vehicle, at: o.at })) });
   sendState();
@@ -298,7 +330,21 @@ const server = http.createServer(async (req, res) => {
       res.end(fs.readFileSync(p === '/' ? CHAT_FILE : UI_FILE));
       return;
     }
+    if (req.method === 'GET' && p.startsWith('/web/')) {
+      // Shared design system and components for both pages. Only plain files directly in web/.
+      const name = p.slice(5);
+      const type = { css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' }[name.split('.').pop() ?? ''];
+      const file = path.join(WEB_DIR, name);
+      if (!/^[\w.-]+$/.test(name) || !type || !fs.existsSync(file)) return json(res, 404, { error: 'Not found' });
+      res.writeHead(200, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-cache' });
+      res.end(fs.readFileSync(file));
+      return;
+    }
     if (req.method === 'GET' && p === '/api/setup') return json(res, 200, setupInfo());
+    if (req.method === 'GET' && p === '/api/sim/catalog') {
+      const cfg = llmConfig();
+      return json(res, 200, { groups: catalog(), model: cfg.model, hasKey: cfg.local || !!cfg.apiKey });
+    }
     if (req.method === 'GET' && p === '/api/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
       for (const e of history) res.write(`data: ${JSON.stringify(e)}\n\n`);
@@ -309,8 +355,16 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'POST') return json(res, 404, { error: 'Not found' });
     const body = await readBody(req);
 
+    if (p === '/api/sim/create') {
+      prepared = prepareSim(body.scenarioId ? String(body.scenarioId) : undefined);
+      return json(res, 200, prepared.brief);
+    }
     if (p === '/api/chat/start') {
-      chatStart({ scenarioId: body.scenarioId ? String(body.scenarioId) : undefined, autoOperator: body.autoOperator !== false });
+      const autoOperator = body.autoOperator !== false;
+      if (body.simId) {
+        if (!prepared || prepared.simId !== body.simId) return json(res, 409, { error: 'That simulation is no longer loaded. Start a new one.' });
+        chatStart({ prepared, autoOperator });
+      } else chatStart({ scenarioId: body.scenarioId ? String(body.scenarioId) : undefined, autoOperator });
       return json(res, 200, { ok: true });
     }
     if (p === '/api/start') {
@@ -330,6 +384,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/chat/plate') {
       chatPlate(typeof body.plate === 'string' ? body.plate : null);
+      return json(res, 200, { ok: true });
+    }
+    if (p === '/api/chat/card') {
+      if (!cardTap) return json(res, 409, { error: 'The card reader is not waiting for a payment.' });
+      const o = body.outcome === null ? null : String(body.outcome);
+      if (o !== null && !(CARD_OUTCOMES as string[]).includes(o)) return json(res, 400, { error: `Unknown card outcome ${o}` });
+      cardTap(o as CardOutcome | null);
       return json(res, 200, { ok: true });
     }
     if (p === '/api/approve') {

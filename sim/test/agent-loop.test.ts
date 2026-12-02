@@ -98,7 +98,7 @@ test('action loop: UC03 timeout resolved end to end with compact context', async
 });
 
 test('action loop: gated action before set_workflow is blocked with a hint; ask_caller waits for the caller', async () => {
-  const { api, exp } = world('UC05-caller-wants-human');
+  const { api, exp } = world('UC03-card-declined');
   const call = api.w.calls.find((c) => c.callId === exp.trigger.callId)!;
   api.setNow(call.startedAt.ms + 10 * SEC);
   const mock = await mockOpenAi([
@@ -107,7 +107,13 @@ test('action loop: gated action before set_workflow is blocked with a hint; ask_
     (user: string) => {
       assert.match(user, /call set_workflow first/);
       assert.match(user, /C: The exit\./);
-      return { why: 'done', do: [{ a: 'submit_resolution', p: { classification: 'X', summary: '', evidenceIds: [], escalated: true, customerReply: 'ok', outcomes: {} } }] };
+      return {
+        why: 'done',
+        do: [
+          { a: 'page_staff', p: { role: 'MANAGER_PRIMARY', message: 'Caller at the exit needs help' } },
+          { a: 'submit_resolution', p: { classification: 'X', summary: '', evidenceIds: [], escalated: true, customerReply: 'ok', outcomes: { customer: 'HANDED_OFF', physical: 'PENDING', financial: 'PENDING_REVIEW', session: 'OPEN_PENDING' } } },
+        ],
+      };
     },
   ]);
   const said: string[] = [];

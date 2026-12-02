@@ -1,599 +1,405 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ParkOptimal · Operations Console</title>
-<script>try { const q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('po-theme', q); document.documentElement.dataset.theme = localStorage.getItem('po-theme') || 'light'; } catch { /* default light */ }</script>
+<meta name="theme-color" content="#f4f6fb">
+<title>Operations · ParkOptimal</title>
+<link rel="icon" href="/web/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/web/theme.css">
+<script src="/web/kit.js"></script>
 <style>
-:root {
-  --bg: #f7f8fa; --surface: #ffffff; --surface-2: #f2f4f7; --ink: #101828; --ink-2: #344054; --muted: #667085; --faint: #98a2b3;
-  --line: #eaecf0; --line-2: #d0d5dd;
-  --accent: #4f46e5; --accent-hover: #4338ca; --accent-ink: #ffffff; --accent-soft: #eef2ff; --accent-line: #c7d2fe;
-  --staff: #7c3aed; --staff-hover: #6d28d9; --staff-soft: #f5f3ff; --staff-line: #ddd6fe;
-  --ok: #067647; --ok-soft: #ecfdf3; --ok-line: #abefc6;
-  --warn: #b54708; --warn-soft: #fffaeb; --warn-line: #fedf89;
-  --bad: #b42318; --bad-soft: #fef3f2; --bad-line: #fecdca;
-  --shadow-xs: 0 1px 2px rgba(16, 24, 40, .05);
-  --shadow-lg: 0 12px 24px -6px rgba(16, 24, 40, .1), 0 4px 8px -4px rgba(16, 24, 40, .05);
-  --font: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  --bg: #0b0d12; --surface: #13161d; --surface-2: #1a1e27; --ink: #f2f4f7; --ink-2: #d0d5dd; --muted: #98a2b3; --faint: #667085;
-  --line: #232833; --line-2: #2f3542;
-  --accent: #818cf8; --accent-hover: #a5b4fc; --accent-ink: #0b0d12; --accent-soft: #1e1b4b; --accent-line: #3730a3;
-  --staff: #a78bfa; --staff-hover: #c4b5fd; --staff-soft: #221a3d; --staff-line: #4c1d95;
-  --ok: #47cd89; --ok-soft: #0d2a1c; --ok-line: #085d3a;
-  --warn: #fdb022; --warn-soft: #2b1d07; --warn-line: #93370d;
-  --bad: #f97066; --bad-soft: #2d1210; --bad-line: #912018;
-  --shadow-xs: none; --shadow-lg: 0 12px 24px -6px rgba(0,0,0,.5);
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { height: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 13.5px/1.55 var(--font); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
-.i { flex: none; display: block; }
+body { height: 100%; }
+.workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 320px minmax(360px, 1fr) minmax(420px, 1.1fr); }
+.col { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); background: var(--surface); }
+.col:last-child { border-right: 0; }
+.col.mid { background: var(--bg); }
+.col-head { display: flex; align-items: center; gap: 10px; padding: 0 20px; height: 52px; border-bottom: 1px solid var(--line); flex: none; background: var(--surface); }
+.col-head h2 { font-size: 15px; font-weight: 800; }
+.col-head .sub { color: var(--muted); font-size: 12.5px; }
+.col-head .end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.col-body { flex: 1; overflow-y: auto; min-height: 0; }
+.block { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.block:last-child { border-bottom: 0; }
+.block h3 { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.block h3 .count { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--faint); }
 
-/* header */
-header { display: flex; align-items: center; gap: 16px; padding: 0 24px; height: 64px; border-bottom: 1px solid var(--line); background: var(--surface); flex: none; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(140deg, var(--accent), #7c3aed); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 17px; flex: none; }
-.brand-text { line-height: 1.25; }
-.brand-text b { display: block; font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
-.brand-text small { display: block; color: var(--muted); font-size: 12px; }
-.divider { width: 1px; height: 24px; background: var(--line); }
-.status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; }
-.status .led { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); box-shadow: 0 0 0 3px var(--surface-2); }
-.status.on .led { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
-.status.off .led { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
-.hright { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.clock { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-2); font-size: 12.5px; background: var(--surface); }
-.clock .v { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
-.clock .i { color: var(--muted); }
+/* call column */
+.call-status { display: flex; gap: 12px; align-items: flex-start; }
+.call-status .ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--sunken); color: var(--ink-2); flex: none; }
+.call-status b { display: block; font-weight: 600; }
+.call-status small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.call-status.live .ic { background: var(--accent-soft); color: var(--accent); }
+.call-status.warn .ic { background: var(--warn-soft); color: var(--warn); }
+.call-status.ok .ic { background: var(--ok-soft); color: var(--ok); }
+.form { display: flex; flex-direction: column; gap: 14px; }
+.form .help { font-size: 12.5px; color: var(--muted); }
+details.setup > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+details.setup > summary::-webkit-details-marker { display: none; }
+details.setup > summary .i { transition: transform .15s; margin-left: auto; }
+details.setup[open] > summary .i { transform: rotate(90deg); }
+details.setup[open] > summary { margin-bottom: 14px; }
 
-/* layout */
-main { flex: 1; display: grid; grid-template-columns: 300px minmax(340px, 1fr) minmax(400px, 1.15fr); gap: 20px; padding: 20px 24px 24px; min-height: 0; }
-@media (max-width: 1180px) { main { grid-template-columns: 1fr; } body { height: auto; } .panel { min-height: 480px; } }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; min-height: 0; box-shadow: var(--shadow-xs); overflow: hidden; }
-.ph { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); min-height: 60px; }
-.ph .pic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
-.ph h2 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: -.005em; line-height: 1.3; }
-.ph h2 small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
-.ph .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.body { padding: 18px; overflow-y: auto; flex: 1; min-height: 0; }
+/* conversation */
+.convo { padding: 20px 20px 28px; }
+.convo .thread { gap: 14px; }
+.convo .row.them { padding-right: 6%; }
+.convo .row.me-row { padding-left: 8%; }
+.who-tag { color: var(--muted); font-weight: 400; }
+.composer-shell { padding: 4px 16px 16px; flex: none; background: var(--bg); }
+.composer { display: flex; gap: 8px; align-items: center; background: var(--surface); border: 1.5px solid var(--line-2); border-radius: 999px; padding: 4px 4px 4px 18px; box-shadow: var(--soft-shadow); transition: border-color .12s; }
+.composer:focus-within { border-color: var(--accent); }
+.composer input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 36px; font-size: 14.5px; }
+.composer input:disabled { cursor: not-allowed; }
+.composer .btn { width: 38px; height: 38px; padding: 0; flex: none; }
+.composer-note { font-size: 12.5px; color: var(--muted); padding: 10px 20px 6px; display: flex; align-items: center; gap: 8px; background: var(--bg); min-height: 30px; }
 
-/* forms */
-.field { margin-bottom: 16px; }
-label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin: 0 0 6px; }
-select, input, textarea { width: 100%; font: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 12px; box-shadow: var(--shadow-xs); transition: border-color .15s, box-shadow .15s; }
-select { appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
-select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-select:disabled, input:disabled { background-color: var(--surface-2); color: var(--muted); cursor: not-allowed; }
-input::placeholder, textarea::placeholder { color: var(--faint); }
-textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
-.hint { color: var(--muted); font-size: 12px; margin: 14px 0 0; display: flex; gap: 8px; line-height: 1.5; }
-.hint .i { margin-top: 2px; color: var(--faint); }
+/* supervision */
+.queue { display: flex; flex-direction: column; gap: 10px; }
+.decision { border: 1.5px solid var(--warn-line); background: var(--warn-soft); border-radius: 18px; padding: 16px; box-shadow: var(--soft-shadow); display: flex; flex-direction: column; gap: 10px; animation: enter .18s ease-out; }
+.decision.info { border-color: var(--line); background: var(--surface); }
+.decision-head { display: flex; gap: 10px; align-items: flex-start; }
+.decision-head .i { color: var(--warn); margin-top: 2px; }
+.decision.info .decision-head .i { color: var(--muted); }
+.decision-head b { display: block; font-weight: 800; }
+.decision-head small { display: block; color: var(--ink-2); font-size: 12.5px; margin-top: 2px; }
+.decision-head .meta { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.decision .msgtxt { font-size: 12.5px; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; max-height: 140px; overflow: auto; }
+.decision .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.staff-controls { display: flex; flex-direction: column; gap: 10px; }
+.staff-controls .row { display: flex; gap: 8px; }
+.staff-controls .row .input { flex: 1; }
+.outcomes { display: flex; flex-wrap: wrap; gap: 6px; }
+.activity.ops { max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+.activity.ops .act-head { padding: 0 0 10px; }
+.activity.ops .act-list { border-top: 0; padding: 0; }
+.idle { color: var(--muted); font-size: 13px; }
 
-button { font: inherit; font-weight: 500; font-size: 13px; border: 1px solid transparent; border-radius: 10px; height: 38px; padding: 0 14px; cursor: pointer; background: var(--accent); color: var(--accent-ink); white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s, border-color .15s, color .15s; }
-button:hover { background: var(--accent-hover); }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button.block { width: 100%; height: 42px; }
-button.staff { background: var(--staff); color: #fff; }
-button.staff:hover { background: var(--staff-hover); }
-button.ghost { background: var(--surface); color: var(--ink-2); border-color: var(--line-2); box-shadow: var(--shadow-xs); }
-button.ghost:hover { background: var(--surface-2); color: var(--ink); }
-button.danger { background: var(--surface); color: var(--bad); border-color: var(--bad-line); }
-button.danger:hover { background: var(--bad-soft); }
-button.icon { width: 38px; padding: 0; }
-button.quiet { background: transparent; color: var(--muted); }
-button.quiet:hover { background: var(--surface-2); color: var(--ink); }
-button.sm { height: 32px; padding: 0 12px; font-size: 12.5px; }
-button:disabled { opacity: .5; cursor: default; }
-
-/* customer chat */
-#chat { display: flex; flex-direction: column; gap: 14px; }
-.msg { display: flex; flex-direction: column; gap: 4px; max-width: 86%; animation: rise .25s ease-out; }
-@keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
-.msg .who { font-size: 11.5px; font-weight: 500; color: var(--muted); padding: 0 4px; display: flex; align-items: center; gap: 6px; }
-.msg.caller { align-self: flex-end; align-items: flex-end; }
-.msg.agent, .msg.staffm { align-self: flex-start; }
-.bubble { padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; }
-.caller .bubble { background: var(--accent); color: var(--accent-ink); border-top-right-radius: 6px; }
-.agent .bubble { background: var(--surface-2); border: 1px solid var(--line); border-top-left-radius: 6px; }
-.agent.final .bubble { background: var(--ok-soft); border-color: var(--ok-line); }
-.staffm .bubble { background: var(--staff-soft); border: 1px solid var(--staff-line); border-top-left-radius: 6px; }
-.sys { align-self: stretch; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 10px; text-align: center; }
-.sys::before, .sys::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.composer { display: flex; gap: 8px; padding: 14px 18px 18px; }
-.composer input { flex: 1; }
-.composer button { width: 40px; padding: 0; }
-.typing { font-size: 12px; color: var(--muted); padding: 0 18px; min-height: 22px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
-.dots { display: inline-flex; gap: 3px; }
-.dots span { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: blink 1.2s infinite ease-in-out; }
-.dots span:nth-child(2) { animation-delay: .15s; }
-.dots span:nth-child(3) { animation-delay: .3s; }
-@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
-.chip-status { font-size: 11.5px; font-weight: 500; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
-.chip-status:empty { display: none; }
-
-/* supervisor */
-.banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; background: var(--surface-2); border: 1px solid var(--line); }
-.banner .bic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--muted); flex: none; }
-.banner b { display: block; font-weight: 600; font-size: 13.5px; color: var(--ink); }
-.banner small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-.banner.ok { background: var(--ok-soft); border-color: var(--ok-line); } .banner.ok .bic { color: var(--ok); border-color: var(--ok-line); }
-.banner.warn { background: var(--warn-soft); border-color: var(--warn-line); } .banner.warn .bic { color: var(--warn); border-color: var(--warn-line); }
-.banner.info { background: var(--accent-soft); border-color: var(--accent-line); } .banner.info .bic { color: var(--accent); border-color: var(--accent-line); }
-.banner.staff { background: var(--staff-soft); border-color: var(--staff-line); } .banner.staff .bic { color: var(--staff); border-color: var(--staff-line); }
-
-.card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; background: var(--surface); animation: rise .25s ease-out; }
-.card.warn { border-color: var(--warn-line); background: var(--warn-soft); }
-.card.staff { border-color: var(--staff-line); background: var(--staff-soft); }
-.card h3 { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.card h3 .i { color: var(--muted); }
-.card.warn h3 .i { color: var(--warn); }
-.card.staff h3 .i { color: var(--staff); }
-.card h3 .meta { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); }
-.card .msgtxt { font-size: 13px; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; margin: 4px 0 12px; }
-.card .lead { font-weight: 500; color: var(--ink); margin: 0 0 4px; }
-.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.row input { flex: 1; min-width: 160px; }
-.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; height: 20px; padding: 0 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
-.badge.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-line); }
-.badge.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-line); }
-.badge.bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-line); }
-.badge.staff { background: var(--staff-soft); color: var(--staff); border-color: var(--staff-line); }
-.badge.act { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
-details.payload { margin-top: 2px; }
-details.payload summary, .step details summary { font-size: 11.5px; color: var(--faint); cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 5px; }
-details.payload summary::-webkit-details-marker, .step details summary::-webkit-details-marker { display: none; }
-details.payload summary:hover, .step details summary:hover { color: var(--muted); }
-pre, .mono { font-family: var(--mono); font-size: 11.5px; line-height: 1.55; }
-pre { white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: auto; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); padding: 10px 12px; border-radius: 8px; margin: 6px 0 0; }
-
-.section-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 6px 0 12px; cursor: pointer; list-style: none; }
-.section-title::-webkit-details-marker { display: none; }
-.section-title .count { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--faint); }
-.section-title .chev { margin-left: auto; transition: transform .2s; }
-details[open] > .section-title .chev { transform: rotate(90deg); }
-
-.timeline { position: relative; }
-.step { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 0 0 14px; position: relative; }
-.step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 1px; background: var(--line); }
-.step .ic { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
-.step.action .ic { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
-.step.staffstep .ic { background: var(--staff-soft); color: var(--staff); border-color: var(--staff-line); }
-.step.thought .ic { background: transparent; color: var(--faint); }
-.step .name { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 3px; line-height: 1.5; }
-.step .args { font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-word; margin-top: 2px; }
-.step .note { font-size: 12.5px; color: var(--muted); font-style: italic; padding-top: 4px; }
-dl.kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; margin: 4px 0 0; font-size: 13px; }
-dl.kv dt { color: var(--muted); }
-dl.kv dd { margin: 0; word-break: break-word; color: var(--ink-2); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
-.chip b { color: var(--ink); font-weight: 500; text-transform: capitalize; }
-.error { color: var(--bad); background: var(--bad-soft); border: 1px solid var(--bad-line); padding: 10px 12px; border-radius: 10px; margin: 0 0 14px; font-size: 12.5px; display: flex; gap: 8px; }
-.error .i { margin-top: 2px; }
-.empty { color: var(--muted); font-size: 13px; text-align: center; padding: 36px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.empty .eic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); color: var(--faint); }
-.empty b { color: var(--ink-2); font-weight: 500; display: block; }
-.hidden { display: none !important; }
-
-#actingAs { width: auto; height: 32px; padding: 0 30px 0 10px; font-size: 12.5px; border-radius: 8px; max-width: 240px; }
-
-/* toast */
-#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 10px; font-size: 13px; box-shadow: var(--shadow-lg); transition: opacity .2s, transform .2s; display: flex; gap: 8px; align-items: center; max-width: calc(100% - 32px); }
-#toast.on { opacity: 1; transform: translate(-50%, 0); }
-
-@media (max-width: 640px) {
-  header { padding: 0 16px; }
-  .divider, .status, .clock .lbl { display: none; }
-  main { padding: 16px; gap: 16px; }
+@media (max-width: 1200px) {
+  body { height: auto; }
+  .workspace { grid-template-columns: 1fr; }
+  .col { border-right: 0; border-bottom: 1px solid var(--line); }
+  .col-body { max-height: none; overflow: visible; }
+  .col.mid .col-body { max-height: 70vh; overflow-y: auto; }
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="logo">P</div>
-    <div class="brand-text"><b>ParkOptimal</b><small>Operations Console</small></div>
-  </div>
-  <span class="divider"></span>
-  <span class="status" id="modelInfo"><span class="led"></span><span class="txt">Connecting…</span></span>
-  <div class="hright">
-    <span class="clock"><span data-i="clock" data-s="15"></span><span class="lbl">Site time</span><span class="v" id="clock">--:--:--</span></span>
-    <button class="quiet icon" id="themeBtn" type="button" aria-label="Toggle theme"></button>
-  </div>
-</header>
-<main>
-  <!-- 1. set up -->
-  <section class="panel">
-    <div class="ph"><span class="pic" data-i="phone" data-s="15"></span><h2>New call<small>Configure and connect</small></h2></div>
-    <div class="body">
-      <div class="field">
-        <label for="scenario">Scenario</label>
-        <select id="scenario"><option value="">Open conversation</option></select>
+<a class="skip" href="#main">Skip to content</a>
+<header id="nav"></header>
+<main id="main" class="workspace">
+  <!-- 1. the call -->
+  <section class="stack" aria-labelledby="callHead">
+    <div class="col-head"><h2 id="callHead">Call</h2><span class="end"><span class="sub num" id="siteClock" title="Site time"></span></span></div>
+    <div class="col-body">
+      <div class="block"><div class="call-status" id="callStatus"></div></div>
+      <div class="block" id="callFacts" hidden></div>
+      <div class="block">
+        <details class="setup" id="setup" open>
+          <summary>Start a test call<span data-i="chev"></span></summary>
+          <form class="form" id="startForm">
+            <div class="field"><label for="scenario">Situation</label><select class="select" id="scenario"><option value="">Open conversation</option></select></div>
+            <div class="field"><label for="station">Intercom station</label><select class="select" id="station"></select></div>
+            <div class="field"><label for="at">Time of call</label><input class="input" id="at" type="time" step="1" value="17:30:00"></div>
+            <div class="field"><label for="firstWords">Customer’s first message</label><textarea class="textarea" id="firstWords" placeholder="I lost my ticket and need to get out…"></textarea></div>
+            <button class="btn btn-primary" id="startBtn" type="submit"></button>
+            <p class="help">Calls from the Simulator also appear here live. Pick a situation to fill in the station, time and first message.</p>
+          </form>
+        </details>
       </div>
-      <div class="field">
-        <label for="station">Intercom station</label>
-        <select id="station"></select>
-      </div>
-      <div class="field">
-        <label for="at">Time of call</label>
-        <input id="at" type="time" step="1" value="17:30:00">
-      </div>
-      <div class="field">
-        <label for="firstWords">Customer's opening message</label>
-        <textarea id="firstWords" placeholder="e.g. I lost my ticket and I need to get out"></textarea>
-      </div>
-      <button id="startBtn" class="block"><span data-i="phone" data-s="15"></span>Start call</button>
-      <p class="hint"><span data-i="info" data-s="14"></span><span>Selecting a scenario fills in the station, time and opening message. You can edit the message before starting.</span></p>
     </div>
   </section>
 
-  <!-- 2. customer -->
-  <section class="panel">
-    <div class="ph"><span class="pic" data-i="user" data-s="15"></span><h2>Customer<small>Intercom conversation</small></h2><span class="right"><span class="chip-status" id="talkingTo"></span></span></div>
-    <div class="body" id="chatBody"><div id="chat"><div class="empty"><span class="eic" data-i="message" data-s="20"></span><div><b>No active call</b>Start a call to begin the conversation.</div></div></div></div>
-    <div class="typing" id="typing"></div>
-    <form class="composer" id="composer">
-      <input id="msg" placeholder="Message as the customer…" autocomplete="off" disabled aria-label="Customer message">
-      <button id="sendBtn" disabled aria-label="Send"><span data-i="send" data-s="16"></span></button>
-    </form>
+  <!-- 2. the conversation -->
+  <section class="col mid" aria-labelledby="convoHead">
+    <div class="col-head"><h2 id="convoHead">Conversation</h2><span class="end"><span class="badge" id="talkingTo" hidden></span></span></div>
+    <div class="col-body" id="convoScroll"><div class="convo"><div class="thread" id="thread"></div></div></div>
+    <div class="composer-note" id="composerNote" aria-live="polite"></div>
+    <div class="composer-shell"><form class="composer" id="composer" autocomplete="off">
+      <label class="sr-only" for="msg">Message as the customer</label>
+      <input id="msg" placeholder="Message as the customer…" disabled>
+      <button class="btn btn-primary" id="sendBtn" disabled aria-label="Send as the customer"></button>
+    </form></div>
   </section>
 
-  <!-- 3. staff -->
-  <section class="panel">
-    <div class="ph"><span class="pic" data-i="shield" data-s="15"></span><h2>Supervisor<small>Approvals, escalations and activity</small></h2><span class="right"><select id="actingAs" title="Signed in as"></select></span></div>
-    <div class="body" id="opsBody">
-      <div class="banner" id="banner"></div>
-      <div id="approvals"></div>
-      <div id="escalations"></div>
-
-      <div class="card staff hidden" id="staffPanel">
-        <h3><span data-i="headset" data-s="15"></span>You're on the call</h3>
-        <form class="row" id="staffComposer"><input id="staffMsg" placeholder="Message the customer…" autocomplete="off"><button class="staff icon" aria-label="Send"><span data-i="send" data-s="16"></span></button></form>
-        <div class="row" style="margin-top:10px">
-          <input id="staffNote" placeholder="Reason or note (logged to the case)">
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="staff" id="openBarrierBtn" type="button"><span data-i="gate" data-s="15"></span>Open barrier</button>
-          <button class="ghost" id="closeCaseBtn" type="button"><span data-i="check" data-s="15"></span>Close case</button>
+  <!-- 3. supervision -->
+  <section class="stack" aria-labelledby="opsHead">
+    <div class="col-head"><h2 id="opsHead">Supervision</h2>
+      <span class="end"><label class="sub" for="actingAs">Acting as</label><select class="select" id="actingAs" style="height:30px;width:auto;max-width:220px;font-size:12.5px"></select></span></div>
+    <div class="col-body" id="opsScroll">
+      <div class="block" id="needsBlock" hidden><h3>Needs you <span class="count" id="needsCount"></span></h3><div class="queue" id="queue"></div></div>
+      <div class="block" id="staffBlock" hidden>
+        <h3>You’re on the call</h3>
+        <div class="staff-controls">
+          <form class="row" id="staffComposer"><label class="sr-only" for="staffMsg">Message the customer</label><input class="input" id="staffMsg" placeholder="Message the customer…" autocomplete="off"><button class="btn btn-primary btn-icon" aria-label="Send to customer" id="staffSend"></button></form>
+          <div class="field"><label for="staffNote">Reason or note</label><input class="input" id="staffNote" placeholder="Logged to the case…"></div>
+          <div class="row"><button class="btn btn-primary" id="openBarrierBtn" type="button"></button><button class="btn btn-secondary" id="closeCaseBtn" type="button"></button></div>
         </div>
       </div>
-
-      <div class="row hidden" id="takeoverRow" style="margin-bottom:16px">
-        <button class="ghost sm" id="takeoverBtn" type="button"><span data-i="headset" data-s="14"></span>Take over from the assistant</button>
-      </div>
-
-      <div id="caseInfo"></div>
-      <details class="activity" open>
-        <summary class="section-title"><span data-i="activity" data-s="14"></span>Assistant activity<span class="count" id="stepCount"></span><span class="chev" data-i="chev" data-s="14"></span></summary>
-        <div id="steps" class="timeline"><div class="empty"><span class="eic" data-i="activity" data-s="20"></span><div><b>Nothing yet</b>Investigation steps, actions and policy decisions appear here.</div></div></div>
-      </details>
+      <div class="block" id="takeoverBlock" hidden><button class="btn btn-secondary" id="takeoverBtn" type="button"></button></div>
+      <div class="block" id="caseBlock" hidden><h3>Case</h3><div id="caseInfo"></div></div>
+      <div class="block"><div id="activityHost"><p class="idle" id="activityIdle">Parky’s steps, gate decisions and results appear here during a call.</p></div></div>
     </div>
   </section>
 </main>
-<div id="toast" role="status"></div>
 
 <script>
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/\s*\((?:fictional|simulated)\)/gi, '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const { icon, $, esc, money, plate, clock, words, cap, laneName, roleName, api, toast, Timeline } = PO;
+PO.mountNav('ops');
+for (const el of document.querySelectorAll('[data-i]')) { el.outerHTML = icon(el.dataset.i, 14); }
+$('startBtn').innerHTML = `${icon('phone', 15)}Start call`;
+$('sendBtn').innerHTML = icon('arrowRight', 16, 2);
+$('staffSend').innerHTML = icon('send', 15);
+$('openBarrierBtn').innerHTML = `${icon('gate', 15)}Open barrier`;
+$('closeCaseBtn').innerHTML = `${icon('check', 15)}Close case`;
+$('takeoverBtn').innerHTML = `${icon('headset', 15)}Take over from Parky`;
+
+const UC_NAME = { UC01: 'Lost or unreadable ticket', UC02: 'Plate mismatch at the exit', UC03: 'Payment failure at the exit', UC04: 'Monthly permit refused', UC05: 'Intercom assistance' };
 let setup = null;
-const S = { active: false, busy: false, mode: 'ai', staffName: '', waiting: false, pendingApprovals: 0, escalations: [], resolution: null, closedBy: null, error: null };
+const S = { active: false, call: null, busy: false, mode: 'ai', staffName: '', waiting: false, approvals: 0, card: false, escalations: [], resolution: null, closed: null, error: null, problem: null, tl: null, buf: [] };
 
-// ---------------------------------------------------------------- icons (Lucide, ISC licence)
-
-const P = {
-  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
-  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
-  card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
-  bank: '<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/>',
-  calc: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
-  id: '<rect width="20" height="16" x="2" y="4" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0M14 9h5M14 13h5"/>',
-  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  gate: '<path d="M4 21V5"/><path d="M4 9h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4"/><path d="m9 9-3 4M14 9l-3 4M19 9l-3 4"/>',
-  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
-  check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
-  tick: '<path d="M20 6 9 17l-5-5"/>',
-  x: '<path d="M18 6 6 18M6 6l12 12"/>',
-  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
-  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/>',
-  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
-  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
-  shieldAlert: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/>',
-  headset: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
-  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-  send: '<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.93"/>',
-  chev: '<path d="m9 18 6-6-6-6"/>',
-  sparkles: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>',
-  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
-  code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
-  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
-  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
-  message: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
-  activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
-  lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
-  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
-  dot: '<circle cx="12" cy="12" r="1"/>',
-};
-const I = (n, s = 16) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.dot}</svg>`;
-const paintIcons = (root = document) => { for (const el of root.querySelectorAll('[data-i]')) { el.innerHTML = I(el.dataset.i, +el.dataset.s || 16); el.removeAttribute('data-i'); } };
-
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('po-theme', t); } catch { /* not persisted */ }
-  $('themeBtn').innerHTML = I(t === 'dark' ? 'sun' : 'moon', 18);
-  $('themeBtn').title = t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
-}
-$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-paintIcons();
-
-let toastTimer;
-function toast(msg) {
-  const t = $('toast');
-  t.innerHTML = `${I('alert', 15)}<span>${esc(msg)}</span>`;
-  t.classList.add('on');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('on'), 4000);
-}
-
-// ---------------------------------------------------------------- readable step labels
-
-const lane = (id) => {
-  const m = /-(ENTRY|EXIT)-0?(\d+)$/.exec(String(id || ''));
-  return m ? `${m[1].toLowerCase()} lane ${m[2]}` : (id || 'the lane');
-};
-const money = (c) => (typeof c === 'number' ? `$${(c / 100).toFixed(2)}` : '?');
-const words = (s) => String(s || '').replace(/_/g, ' ').toLowerCase();
-const cap = (s) => String(s).replace(/^./, (c) => c.toUpperCase());
-const STEP = {
-  get_call: () => ['phone', 'Reviewed the intercom call'],
-  get_lane_events: (a) => ['list', `Reviewed lane activity · ${lane(a.laneId)}`],
-  find_sessions: () => ['search', 'Searched parking sessions'],
-  get_lpr_reads: () => ['camera', 'Checked plate camera reads'],
-  find_payments: () => ['card', 'Looked up card payments'],
-  get_payment_status: () => ['bank', 'Verified payment with processor'],
-  quote_fee: () => ['calc', 'Calculated parking fee'],
-  get_contract_right: () => ['id', 'Checked monthly contract'],
-  get_device_state: (a) => ['wrench', `Checked equipment · ${lane(a.laneId)}`],
-  get_staff: () => ['users', 'Checked staff on shift'],
-  check_page: () => ['bell', 'Checked page acknowledgement'],
-  wait: (a) => ['clock', `Waited ${a.seconds}s`],
-  open_barrier: (a) => ['gate', `Open barrier · ${lane(a.laneId)}`],
-  request_payment: (a) => ['card', `Request payment of ${money(a.amountCents)}`],
-  link_payment: () => ['link', 'Link payment to session'],
-  close_session: () => ['check', 'Close parking session'],
-  reset_antipassback: () => ['refresh', 'Reset in/out status'],
-  resync_lane_cache: () => ['refresh', 'Re-sync credential to lane'],
-  page_staff: (a) => ['bell', `Page ${words(a.role)}`],
-  record_case_action: (a) => ['file', `Log action · ${words(a.action)}`],
-  submit_resolution: () => ['file', 'Submitted case resolution'],
-  tell_caller: () => ['message', 'Replied to customer'],
-  ask_caller: () => ['message', 'Asked customer a question'],
-};
-const stepLabel = (name, args) => (STEP[name] || (() => ['dot', cap(words(name))]))(args || {});
-const parseJ = (s) => { try { return JSON.parse(s); } catch { return null; } };
-const APPROVAL_TOOL = { BARRIER_OPEN: 'open_barrier', REQUEST_PAYMENT: 'request_payment', LINK_PAYMENT_TO_SESSION: 'link_payment', CLOSE_SESSION: 'close_session', RESET_ANTIPASSBACK: 'reset_antipassback', REQUEST_LANE_CACHE_RESYNC: 'resync_lane_cache', PAGE_STAFF: 'page_staff' };
-function approvalText(what) {
-  const i = what.indexOf(' ');
-  const action = i < 0 ? what : what.slice(0, i);
-  const args = parseJ(what.slice(i + 1)) || {};
-  const tool = APPROVAL_TOOL[action];
-  return { title: tool ? stepLabel(tool, args)[1] : cap(words(action)), why: args.reason || args.note || '' };
-}
-
-// ---------------------------------------------------------------- api
-
-async function api(path, body) {
-  const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error || r.statusText);
-  return j;
-}
 const tryApi = (path, body) => api(path, body).catch((e) => toast(e.message));
 const actingAs = () => $('actingAs').value;
-const roleName = (r) => words(r).replace(/^(\w+) (primary|secondary|backup)$/, "$1 ($2)");
-const UC_LABEL = { UC01: "Lost ticket", UC02: "Plate mismatch", UC03: "Payment", UC04: "Monthly pass", UC05: "Assistance" };
 
 async function init() {
   setup = await api('/api/setup');
-  const mi = $('modelInfo');
-  mi.className = `status ${setup.hasKey ? 'on' : 'off'}`;
-  mi.querySelector('.txt').textContent = setup.hasKey ? 'Assistant online' : 'Assistant offline';
-  mi.title = setup.model;
-  for (const s of setup.stations) $('station').insertAdjacentHTML('beforeend', `<option value="${esc(s.stationId)}">${esc(s.stationId)} · ${esc(cap(lane(s.configuredLaneId)))}</option>`);
+  PO.setModelStatus(setup);
+  for (const s of setup.stations) $('station').insertAdjacentHTML('beforeend', `<option value="${esc(s.stationId)}">${esc(s.stationId)} · ${esc(laneName(s.configuredLaneId))}</option>`);
   for (const m of setup.staff.filter((x) => x.role.startsWith('MANAGER') || x.role === 'SITE_AUTHORITY'))
-    $('actingAs').insertAdjacentHTML('beforeend', `<option value="${esc(m.staffId)}">${esc(m.name)} · ${esc(cap(roleName(m.role)))}</option>`);
-  const names = { UC01: 'Lost or unreadable ticket', UC02: 'License plate mismatch', UC03: 'Payment issues', UC04: 'Monthly pass', UC05: 'Intercom assistance' };
+    $('actingAs').insertAdjacentHTML('beforeend', `<option value="${esc(m.staffId)}">${esc(m.name.replace(/\s*\((?:fictional|simulated)\)/gi, ''))} · ${esc(roleName(m.role))}</option>`);
   const groups = {};
   for (const s of setup.scenarios) (groups[s.useCase] ||= []).push(s);
   for (const [uc, list] of Object.entries(groups)) {
     const og = document.createElement('optgroup');
-    og.label = names[uc] || uc;
-    for (const s of list) og.insertAdjacentHTML('beforeend', `<option value="${esc(s.scenarioId)}">${esc(s.time.slice(0, 5))} · ${esc(s.title)}</option>`);
+    og.label = `${uc} · ${UC_NAME[uc] || uc}`;
+    for (const s of list) og.insertAdjacentHTML('beforeend', `<option value="${esc(s.scenarioId)}">${esc(s.title)}</option>`);
     $('scenario').appendChild(og);
   }
+  render(); // a call replayed before setup loaded can now show its situation title
 }
 
 $('scenario').addEventListener('change', () => {
-  const s = setup.scenarios.find((x) => x.scenarioId === $('scenario').value);
+  const s = setup?.scenarios.find((x) => x.scenarioId === $('scenario').value);
   $('station').disabled = $('at').disabled = !!s;
   if (s) { $('station').value = s.stationId; $('at').value = s.time; $('firstWords').value = s.callerText; }
 });
-$('startBtn').addEventListener('click', () => tryApi('/api/start', { scenarioId: $('scenario').value || undefined, stationId: $('station').value, at: $('at').value, text: $('firstWords').value }));
+$('startForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const text = $('firstWords').value.trim();
+  if (!text) { toast('Write the customer’s first message, or pick a situation.'); $('firstWords').focus(); return; }
+  $('startBtn').disabled = true;
+  $('startBtn').innerHTML = '<span class="spinner"></span>Starting…';
+  try { await api('/api/start', { scenarioId: $('scenario').value || undefined, stationId: $('station').value, at: $('at').value, text }); }
+  catch (e) { toast(e.message); }
+  $('startBtn').disabled = false;
+  $('startBtn').innerHTML = `${icon('phone', 15)}Start call`;
+});
 $('composer').addEventListener('submit', (ev) => { ev.preventDefault(); const t = $('msg').value.trim(); if (t) { $('msg').value = ''; tryApi('/api/say', { text: t }); } });
 $('staffComposer').addEventListener('submit', (ev) => { ev.preventDefault(); const t = $('staffMsg').value.trim(); if (t) { $('staffMsg').value = ''; tryApi('/api/staff/say', { text: t }); } });
-$('openBarrierBtn').addEventListener('click', () => tryApi('/api/staff/action', { action: 'open_barrier', note: $('staffNote').value }));
-$('closeCaseBtn').addEventListener('click', () => tryApi('/api/staff/action', { action: 'close_case', note: $('staffNote').value }));
-$('takeoverBtn').addEventListener('click', () => tryApi('/api/staff/join', { staffId: actingAs() }));
-window.joinCall = () => tryApi('/api/staff/join', { staffId: actingAs() });
-window.decide = (id, approve) => tryApi('/api/approve', { id, approve, staffId: actingAs() });
+$('openBarrierBtn').onclick = () => tryApi('/api/staff/action', { action: 'open_barrier', note: $('staffNote').value });
+$('closeCaseBtn').onclick = () => { if (confirm('Close this case and end the call?')) tryApi('/api/staff/action', { action: 'close_case', note: $('staffNote').value }); };
+$('takeoverBtn').onclick = () => tryApi('/api/staff/join', { staffId: actingAs() });
 
 // ---------------------------------------------------------------- rendering
+function add(html) {
+  $('thread').insertAdjacentHTML('beforeend', html);
+  requestAnimationFrame(() => { $('convoScroll').scrollTop = $('convoScroll').scrollHeight; });
+  return $('thread').lastElementChild;
+}
+const event = (ic, t) => add(`<div class="pill-event">${icon(ic, 14, 2)}<span>${esc(t)}</span></div>`);
+/** One chat line in the Simulator's style: the customer on the right, Parky or staff on the left. */
+const say = (kind, who, text, tag = '') => add(kind === 'me'
+  ? `<div class="row me-row"><div class="stack"><span class="name">Customer</span><div class="bubble">${esc(text)}</div></div></div>`
+  : `<div class="row them ${kind === 'staff' ? 'staff' : ''}"><span class="bot sm" aria-hidden="true">${icon(kind === 'staff' ? 'headset' : 'car', 15, 2)}</span><div class="stack"><span class="name">${esc(who)}${tag ? ` · ${esc(tag)}` : ''}</span><div class="bubble">${esc(text)}</div></div></div>`);
 
-function chatAdd(html) {
-  if ($('chat').querySelector('.empty')) $('chat').innerHTML = '';
-  $('chat').insertAdjacentHTML('beforeend', html);
-  $('chatBody').scrollTop = 1e9;
+function statusInfo() {
+  const lastEsc = S.escalations[S.escalations.length - 1];
+  if (!S.active) return ['idle', 'phone', 'No active call', 'Start a test call below, or run one from the Simulator.'];
+  if (S.closed) return ['ok', 'checkCircle', `Closed by ${S.closed.name}`, S.closed.note || 'The call has ended.'];
+  if (S.mode === 'staff') return ['live', 'headset', `${S.staffName} is on the call`, 'Parky is paused.'];
+  if (S.approvals) return ['warn', 'shield', 'Approval needed', 'Parky is waiting for a staff decision.'];
+  if (S.card) return ['warn', 'card', 'Customer is paying', 'Waiting at the card reader.'];
+  if (lastEsc && !S.closed) return ['warn', 'bell', `Escalated to ${roleName(lastEsc.role)}`, 'Join the call to continue.'];
+  if (S.error) return ['warn', 'alert', 'Parky stopped', 'Take over the call or start a new one.'];
+  if (S.resolution?.outcomes?.customer === 'RESOLVED') return ['ok', 'checkCircle', 'Resolved by Parky', S.resolution.summary || ''];
+  if (S.resolution) return ['ok', 'file', `Parky finished · ${cap(words(S.resolution.outcomes?.customer || ''))}`, S.resolution.summary || ''];
+  if (S.waiting) return ['live', 'message', 'Waiting for the customer', 'Parky asked a question.'];
+  if (S.busy) return ['live', 'sparkle', 'Parky is handling the call', 'Following the standard operating procedure.'];
+  return ['live', 'phone', 'Call in progress', 'Waiting for the caller.'];
 }
-function msg(cls, icon, who, text) {
-  chatAdd(`<div class="msg ${cls}"><div class="who">${I(icon, 12)}${esc(who)}</div><div class="bubble">${esc(text)}</div></div>`);
-}
-function stepAdd(html) {
-  if ($('steps').querySelector('.empty')) $('steps').innerHTML = '';
-  $('steps').insertAdjacentHTML('beforeend', html);
-  const n = $('steps').querySelectorAll('.step').length;
-  $('stepCount').textContent = n ? `· ${n}` : '';
-}
-function gateBadge(g) {
-  if (!g) return '';
-  if (g === 'BLOCKED') return '<span class="badge bad">Blocked by policy</span>';
-  if (g === 'REFUSED') return '<span class="badge bad">Approval denied</span>';
-  if (g === 'APPROVED:AUTO-OPERATOR') return '<span class="badge ok">Auto-approved</span>';
-  if (g.startsWith('APPROVED')) return `<span class="badge ok">Approved · ${esc(g.slice(9).replace(/^STAFF-/, ''))}</span>`;
-  return '<span class="badge ok">Allowed</span>';
-}
-const ACTIONS = new Set(['open_barrier', 'request_payment', 'link_payment', 'close_session', 'reset_antipassback', 'resync_lane_cache', 'page_staff', 'record_case_action', 'get_payment_status']);
-const pretty = (s) => { try { return JSON.stringify(JSON.parse(s), null, 1); } catch { return s; } };
 
 function render() {
-  const b = $('banner');
-  let cls = '', icon = 'phone', text = 'No active call', sub = 'Start a call from the panel on the left.';
-  const esc0 = S.escalations[S.escalations.length - 1];
-  if (S.closedBy) { cls = 'ok'; icon = 'check'; text = `Closed by ${S.closedBy.name}`; sub = S.closedBy.note; }
-  else if (S.mode === 'staff') { cls = 'staff'; icon = 'headset'; text = `${S.staffName} is on the call`; sub = 'The assistant has paused. You are speaking with the customer.'; }
-  else if (!S.active) { /* defaults */ }
-  else if (S.pendingApprovals > 0) { cls = 'warn'; icon = 'shieldAlert'; text = 'Approval required'; sub = 'The assistant is waiting on your decision below.'; }
-  else if (esc0) { cls = 'warn'; icon = 'bell'; text = `Escalated to ${roleName(esc0.role)}`; sub = 'The assistant has handed this case over. Join the call to continue.'; }
-  else if (S.error) { cls = 'warn'; icon = 'alert'; text = 'The assistant needs help'; sub = 'Take over the call or start a new one.'; }
-  else if (S.resolution && S.resolution.outcomes?.customer === 'RESOLVED') { cls = 'ok'; icon = 'check'; text = 'Resolved by the assistant'; sub = S.resolution.summary; }
-  else if (S.resolution) { cls = 'ok'; icon = 'file'; text = `Assistant finished · ${roleName(S.resolution.outcomes?.customer || '')}`; sub = S.resolution.summary; }
-  else if (S.waiting) { cls = 'info'; icon = 'message'; text = 'Waiting for the customer'; sub = 'The assistant asked the customer a question.'; }
-  else if (S.busy) { cls = 'info'; icon = 'sparkles'; text = 'Assistant is handling the call'; sub = 'Investigating and following the standard operating procedure.'; }
-  b.className = `banner ${cls}`;
-  b.innerHTML = `<span class="bic">${I(icon, 16)}</span><div><b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const [cls, ic, title, sub] = statusInfo();
+  $('callStatus').className = `call-status ${cls}`;
+  $('callStatus').innerHTML = `<span class="ic">${cls === 'live' && S.busy && S.mode === 'ai' ? '<span class="spinner"></span>' : icon(ic, 18)}</span><div><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const c = S.call;
+  $('callFacts').hidden = !c;
+  if (c) $('callFacts').innerHTML = `<dl class="kv"><dt>Lane</dt><dd>${esc(c.laneName || laneName(c.laneId))}</dd><dt>Station</dt><dd class="mono">${esc(c.stationId)}</dd><dt>Case</dt><dd class="mono">${esc(c.caseRef)}</dd>${c.scenarioId ? `<dt>Situation</dt><dd>${esc(setup?.scenarios.find((x) => x.scenarioId === c.scenarioId)?.title || c.scenarioId)}</dd>` : ''}<dt>Diagnosis</dt><dd>${esc(S.problem || 'Not identified yet')}</dd><dt>Source</dt><dd>${c.simId ? 'Simulator' : 'Console test call'}</dd></dl>`;
 
-  $('staffPanel').classList.toggle('hidden', S.mode !== 'staff' || !!S.closedBy);
-  $('takeoverRow').classList.toggle('hidden', !S.active || S.mode !== 'ai' || !!S.closedBy);
-  $('talkingTo').textContent = !S.active ? '' : S.closedBy ? 'Call ended' : S.mode === 'staff' ? `With ${S.staffName}` : 'With assistant';
-  const custBlocked = !S.active || !!S.closedBy || (S.mode === 'ai' && S.busy);
+  const queueItems = $('queue').children.length;
+  $('needsBlock').hidden = !queueItems;
+  $('needsCount').textContent = queueItems ? String(queueItems) : '';
+  $('staffBlock').hidden = S.mode !== 'staff' || !!S.closed;
+  // An escalation card already offers "Join the call"; don't show a second way to do the same thing.
+  $('takeoverBlock').hidden = !S.active || S.mode !== 'ai' || !!S.closed || S.escalations.length > 0;
+  $('talkingTo').hidden = !S.active;
+  $('talkingTo').textContent = S.closed ? 'Call ended' : S.mode === 'staff' ? `With ${S.staffName}` : 'With Parky';
+
+  const custBlocked = !S.active || !!S.closed || (S.mode === 'ai' && S.busy);
   $('msg').disabled = $('sendBtn').disabled = custBlocked;
-  const dots = '<span class="dots"><span></span><span></span><span></span></span>';
-  $('typing').innerHTML = !S.active || S.closedBy || S.mode === 'staff' ? '' : S.busy ? `${dots}Assistant is working` : S.waiting ? 'The assistant is waiting for a reply.' : '';
+  $('composerNote').innerHTML = !S.active ? 'No active call.' : S.closed ? 'The call has ended.' : S.mode === 'ai' && S.busy ? '<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>Parky is working.' : S.waiting ? 'Parky is waiting for the customer.' : 'You can type as the customer to test Parky.';
 }
 
+/** Parky speaks once per stretch of work; held lines are shown when it stops. */
+function flushSay() {
+  if (!S.buf.length) return;
+  say('ai', 'Parky', S.buf.join(' '));
+  S.buf = [];
+}
+const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+/** Two lines say the same thing (most of the shorter one's words are in the other). */
+const same = (a, b) => {
+  const x = new Set(norm(a).split(' ')), y = new Set(norm(b).split(' '));
+  const shared = [...x].filter((w) => y.has(w)).length;
+  return shared / Math.max(1, Math.min(x.size, y.size)) >= 0.6;
+};
+function queueSay(text) {
+  const n = norm(text);
+  if (!n || S.buf.some((x) => norm(x).includes(n))) return;
+  S.buf = S.buf.filter((x) => !n.includes(norm(x)));
+  S.buf = S.buf.filter((x) => !same(x, text)); // a repeat in other words: the later, final wording wins
+  S.buf.push(text);
+  if (!S.busy) flushSay();
+}
+
+function newTimeline() {
+  S.tl?.destroy();
+  $('activityHost').innerHTML = '';
+  S.tl = new Timeline({ mode: 'operator', title: 'Parky’s activity', collapsible: false, ucNames: UC_NAME });
+  S.tl.stamp(CUR);
+  S.tl.el.classList.add('ops');
+  $('activityHost').appendChild(S.tl.el);
+}
+
+function queueAdd(html) { $('queue').insertAdjacentHTML('beforeend', html); $('opsScroll').scrollTop = 0; }
+
+const APPROVAL_TITLE = { BARRIER_OPEN: 'Open the barrier', LINK_PAYMENT_TO_SESSION: 'Link a captured payment to the session', CLOSE_SESSION: 'Close an unpaid session', RESET_ANTIPASSBACK: 'Reset anti-passback', REQUEST_PAYMENT: 'Take a card payment', REQUEST_LANE_CACHE_RESYNC: 'Resync the lane cache', PAGE_STAFF: 'Page staff' };
+function approvalCard(e) {
+  const i = String(e.what).indexOf(' ');
+  const action = i < 0 ? e.what : e.what.slice(0, i);
+  const args = PO.parse(e.what.slice(i + 1)) || {};
+  const why = args.reason || args.note || '';
+  queueAdd(`<div class="decision" id="${esc(e.id)}"><div class="decision-head">${icon('shield', 16)}<div><b>${esc(APPROVAL_TITLE[action] || cap(words(action)))}</b><small>${esc(roleName(e.role))} approval requested by Parky</small></div></div>
+    ${why ? `<div class="msgtxt">${esc(why)}</div>` : ''}
+    <div class="decision-head" style="font-size:12px;color:var(--muted)"><span class="mono">${esc(action)} ${esc(PO.argsLine('', args))}</span></div>
+    <div class="actions"><button class="btn btn-primary btn-sm" type="button" data-ok="1">${icon('check', 14)}Approve</button><button class="btn btn-danger btn-sm" type="button" data-ok="0">${icon('x', 14)}Deny</button></div></div>`);
+  for (const b of $(e.id).querySelectorAll('[data-ok]')) b.onclick = () => { b.closest('.decision').querySelectorAll('button').forEach((x) => (x.disabled = true)); tryApi('/api/approve', { id: e.id, approve: b.dataset.ok === '1', staffId: actingAs() }); };
+}
+
+function escalationCard(e) {
+  queueAdd(`<div class="decision" id="esc-${esc(e.pageId)}"><div class="decision-head">${icon('bell', 16)}<div><b>Escalated to ${esc(roleName(e.role))}</b><small>${esc((e.staffName || e.staffId || '').replace(/\s*\((?:fictional|simulated)\)/gi, ''))} has been paged</small></div><span class="meta">${esc(clock(e.at))}</span></div>
+    <div class="msgtxt">${esc(e.message)}</div>
+    <div class="actions"><button class="btn btn-primary btn-sm" type="button">${icon('logIn', 14)}Join the call</button></div></div>`);
+  $(`esc-${e.pageId}`).querySelector('button').onclick = () => tryApi('/api/staff/join', { staffId: actingAs() });
+}
+
+function caseSummary(r) {
+  const o = r.outcomes || {};
+  const tone = { RESOLVED: 'ok', HANDED_OFF: 'warn', NO_ACTION_NEEDED: 'ok' }[o.customer] || '';
+  const chip = (k, v) => (v ? `<span class="badge ${k === 'Customer' ? tone : ''}">${k}: ${esc(cap(words(v)))}</span>` : '');
+  $('caseBlock').hidden = false;
+  $('caseInfo').innerHTML = `<dl class="kv"><dt>Outcome</dt><dd><div class="outcomes">${chip('Customer', o.customer)}${chip('Vehicle', o.physical)}${chip('Payment', o.financial)}${chip('Session', o.session)}</div></dd>
+    <dt>Summary</dt><dd>${esc(r.summary)}</dd>
+    <dt>Classification</dt><dd class="mono">${esc(r.classification)}</dd>
+    <dt>Escalated</dt><dd>${r.escalated ? `Yes${r.escalatedTo ? ` · ${esc(roleName(r.escalatedTo))}` : ''}` : 'No'}</dd>
+    ${(r.evidenceIds || []).length ? `<dt>Evidence</dt><dd class="mono">${esc(r.evidenceIds.join(', '))}</dd>` : ''}</dl>`;
+}
+
+let CUR = null;
+const AGENT_EVENTS = new Set(['thinking', 'plan', 'tool-start', 'tool', 'tool-skip', 'triage', 'handoff']);
 function handle(e) {
+  CUR = e.ts ?? null;
+  if (AGENT_EVENTS.has(e.kind) && !S.tl && S.active) newTimeline();
+  S.tl?.stamp(CUR);
   switch (e.kind) {
     case 'call-started':
-      Object.assign(S, { active: true, busy: true, mode: 'ai', staffName: '', waiting: false, pendingApprovals: 0, escalations: [], resolution: null, closedBy: null, error: null });
-      $('chat').innerHTML = '';
-      $('steps').innerHTML = `<div class="empty"><span class="eic">${I('sparkles', 20)}</span><div><b>Starting</b>Waiting for the assistant…</div></div>`;
-      $('stepCount').textContent = '';
-      $('approvals').innerHTML = $('escalations').innerHTML = $('caseInfo').innerHTML = '';
-      chatAdd(`<div class="sys">Call connected · ${esc(e.stationId)} · ${esc(cap(lane(e.laneId)))} · ${esc(e.now)}</div>`);
+      Object.assign(S, { active: true, call: e, busy: false, mode: 'ai', staffName: '', waiting: false, approvals: 0, card: false, escalations: [], resolution: null, closed: null, error: null, problem: null, buf: [] });
+      $('thread').innerHTML = '';
+      $('queue').innerHTML = '';
+      $('caseBlock').hidden = true;
+      $('setup').open = false;
+      S.tl?.destroy();
+      S.tl = null;
+      $('activityHost').innerHTML = '<p class="idle">Waiting for the caller’s first message. Parky’s steps will appear here.</p>';
+      event('phone', `Call connected · ${e.laneName || laneName(e.laneId)} · ${clock(e.now)}`);
       break;
-    case 'caller':
-      msg('caller', 'user', 'Customer', e.text);
-      break;
-    case 'say':
-      msg('agent', 'sparkles', 'Assistant', e.text);
-      break;
-    case 'staff-say':
-      msg('staffm', 'headset', S.staffName || 'Staff', e.text);
-      break;
-    case 'triage':
-      $('caseInfo').insertAdjacentHTML('afterbegin', `<div class="card"><h3>${I('compass', 15)}Triage<span class="badge act">${esc(UC_LABEL[e.useCase] || e.useCase)}</span></h3><div class="msgtxt" style="margin:0">${esc(e.reason)}</div></div>`);
-      break;
-    case 'thought':
-      stepAdd(`<div class="step thought"><span class="ic">${I('lightbulb', 14)}</span><div class="note">${esc(e.text)}</div></div>`);
-      break;
-    case 'tool': {
-      const [ic, title] = stepLabel(e.name, e.args);
-      const args = Object.keys(e.args || {}).length ? JSON.stringify(e.args) : '';
-      stepAdd(`<div class="step ${ACTIONS.has(e.name) ? 'action' : ''}"><span class="ic">${I(ic, 14)}</span><div>
-        <div class="name">${esc(title)} ${gateBadge(e.gate)}</div>
-        <div class="args">${esc(e.name)}${args ? ` ${esc(args)}` : ''}</div>
-        ${e.output ? `<details><summary>${I('code', 12)}Response</summary><pre>${esc(pretty(e.output))}</pre></details>` : ''}</div></div>`);
-      break;
-    }
-    case 'approval': {
-      const a = approvalText(e.what);
-      $('approvals').insertAdjacentHTML('beforeend', `<div class="card warn" id="${esc(e.id)}"><h3>${I('shieldAlert', 15)}Approval required<span class="badge warn">${esc(cap(roleName(e.role)))}</span></h3>
-        <p class="lead">${esc(a.title)}</p>${a.why ? `<div class="msgtxt">${esc(a.why)}</div>` : ''}
-        <details class="payload"><summary>${I('code', 12)}Request details</summary><pre>${esc(e.what)}</pre></details>
-        <div class="row" style="margin-top:12px"><button class="sm" onclick="decide('${esc(e.id)}', true)">${I('tick', 14)}Approve</button><button class="danger sm" onclick="decide('${esc(e.id)}', false)">${I('x', 14)}Deny</button></div></div>`);
-      $('opsBody').scrollTop = 0;
-      break;
-    }
-    case 'approval-done':
-      $(e.id)?.remove();
-      break;
-    case 'escalation':
-      S.escalations.push(e);
-      $('escalations').insertAdjacentHTML('beforeend', `<div class="card warn" id="esc-${esc(e.pageId)}"><h3>${I('bell', 15)}Escalation · ${esc(cap(roleName(e.role)))}<span class="meta">${esc(e.at)}</span></h3>
-        <p class="lead">${esc(e.staffName || e.staffId)} has been paged</p>
-        <div class="msgtxt">${esc(e.message)}</div>
-        <button class="staff sm" onclick="joinCall()">${I('login', 14)}Join the call</button></div>`);
-      $('opsBody').scrollTop = 0;
-      break;
+    case 'plates': event('camera', `Asked the caller to confirm their vehicle (${(e.options || []).filter((o) => o.plate).map((o) => plate(o.plate)).join(', ') || 'no plate read'})`); break;
+    case 'plate-confirmed': event('car', e.plate ? `Caller confirmed ${plate(e.plate)} (${words(e.status)})` : 'Caller wasn’t sure of their plate'); break;
+    case 'caller': say('me', 'Customer', e.text); break;
+    case 'say': queueSay(e.text); break;
+    case 'staff-say': say('staff', S.staffName || 'Staff', e.text, 'Staff'); break;
+    case 'thinking': S.tl?.thinking(); break;
+    case 'thought': S.tl?.thought(e.text); break;
+    case 'plan': S.tl?.plan(e.steps || []); break;
+    case 'tool-start': S.tl?.start(e.name, e.args); break;
+    case 'tool': S.tl?.done(e); break;
+    case 'tool-skip': S.tl?.skip(e.name, e.reason); break;
+    case 'handoff': for (const r of e.reasons || []) S.tl?.handoff(r); break;
+    case 'triage': S.problem = `${e.useCase} · ${UC_NAME[e.useCase] || e.useCase}`; S.tl?.triage(e.useCase, e.reason); break;
+    case 'auto-approved': break;
+    case 'approval': flushSay(); S.tl?.wait('approval', 'Waiting for staff approval'); approvalCard(e); break;
+    case 'approval-done': $(e.id)?.remove(); S.tl?.resume(); event(e.approved ? 'check' : 'x', `${e.approved ? 'Approved' : 'Denied'} by staff`); break;
+    case 'card-reader': flushSay(); S.card = true; S.tl?.wait('card', 'Customer is at the card reader'); event('card', `Card reader armed for ${money(e.amountCents)}`); break;
+    case 'card-done': S.card = false; S.tl?.resume(); event('card', { SUCCESS: 'Customer paid by card', DECLINE: 'Customer’s card was declined', TIMEOUT_AFTER_SUCCESS: 'Reader timed out after capture', DUPLICATE: 'Reader double-charged', DELAYED: 'Payment stuck processing' }[e.outcome] ?? 'Customer did not pay'); break;
+    case 'escalation': S.escalations.push(e); escalationCard(e); break;
     case 'staff-joined':
       S.mode = 'staff';
       S.staffName = String(e.name).replace(/\s*\((?:fictional|simulated)\)/gi, '');
-      for (const el of document.querySelectorAll('#escalations .card')) { el.className = 'card'; el.querySelector('button')?.remove(); }
-      $('approvals').innerHTML = '';
-      chatAdd(`<div class="sys">${esc(e.name)} (${esc(roleName(e.role))}) joined the call</div>`);
-      stepAdd(`<div class="step staffstep"><span class="ic">${I('headset', 14)}</span><div><div class="name">${esc(e.name)} took over <span class="badge staff">Assistant paused</span></div><div class="args">${esc(e.at)}</div></div></div>`);
+      flushSay();
+      $('queue').innerHTML = '';
+      S.tl?.finish('handoff');
+      event('headset', `${S.staffName} (${roleName(e.role)}) joined the call`);
       break;
-    case 'staff-action':
-      stepAdd(`<div class="step staffstep"><span class="ic">${I('gate', 14)}</span><div><div class="name">${esc(e.action)} <span class="badge staff">${esc(e.by)}</span></div><div class="args">${esc(e.detail)}</div></div></div>`);
-      chatAdd(`<div class="sys">${esc(e.action)}</div>`);
-      break;
+    case 'staff-action': event('gate', `${e.action} by ${S.staffName || e.by} · ${String(e.detail || '').replace('ACK_PASSAGE_OBSERVED', 'vehicle passed').replace('ACK_NO_PASSAGE', 'no vehicle passed').replace('NACK', 'barrier did not respond')}`); break;
     case 'case-closed':
-      S.closedBy = { name: S.staffName || e.by, note: e.note === '(no note)' ? '' : e.note };
-      chatAdd(`<div class="sys">Call ended</div>`);
+      S.closed = { name: S.staffName || e.by, note: e.note === '(no note)' ? '' : e.note };
+      event('check', `Call closed by ${S.closed.name}`);
+      $('caseBlock').hidden = false;
+      $('caseInfo').insertAdjacentHTML('afterbegin', `<div class="notice ok" style="margin-bottom:14px">${icon('checkCircle', 16)}<span><b>Closed by ${esc(S.closed.name)}.</b> ${esc(S.closed.note || 'No note recorded.')}</span></div>`);
       break;
     case 'resolution': {
       const r = e.resolution || {};
       S.resolution = r;
-      if (r.customerReply) chatAdd(`<div class="msg agent final"><div class="who">${I('sparkles', 12)}Assistant</div><div class="bubble">${esc(r.customerReply)}</div></div>`);
-      const o = r.outcomes || {};
-      const chip = (k, v) => (v ? `<span class="chip">${k} <b>${esc(words(v))}</b></span>` : '');
-      $('caseInfo').insertAdjacentHTML('beforeend', `<div class="card"><h3>${I('file', 15)}Case summary${r.classification ? `<span class="badge">${esc(r.classification)}</span>` : ''}</h3>
-        <dl class="kv"><dt>Summary</dt><dd>${esc(r.summary)}</dd>
-        <dt>Escalated</dt><dd>${r.escalated ? `Yes${r.escalatedTo ? ` · ${esc(r.escalatedTo)}` : ''}` : 'No'}</dd>
-        ${(r.evidenceIds || []).length ? `<dt>Evidence</dt><dd class="mono">${esc(r.evidenceIds.join(', '))}</dd>` : ''}
-        <dt>Outcomes</dt><dd><div class="chips">${chip('Customer', o.customer)}${chip('Exit', o.physical)}${chip('Payment', o.financial)}${chip('Session', o.session)}</div></dd></dl></div>`);
+      if (r.customerReply) queueSay(r.customerReply);
+      flushSay();
+      S.tl?.finish(r.outcomes?.customer === 'HANDED_OFF' ? 'handoff' : 'done');
+      caseSummary(r);
       break;
     }
-    case 'error':
-      S.error = e.message;
-      stepAdd(`<div class="error">${I('alert', 14)}<span>${esc(e.message)}</span></div>`);
-      break;
+    case 'error': S.error = e.message; S.tl?.finish('error'); event('alert', e.message); break;
     case 'state':
-      S.busy = e.busy; S.mode = e.mode; S.waiting = e.waitingForCaller; S.pendingApprovals = e.pendingApprovals;
-      $('clock').textContent = e.now;
-      $('startBtn').disabled = false;
+      if (!e.busy && S.busy) flushSay();
+      S.busy = e.busy; S.mode = e.mode; S.waiting = e.waitingForCaller; S.approvals = e.pendingApprovals; S.card = !!e.waitingForCard;
+      if (e.now) $('siteClock').textContent = `Site time ${clock(e.now)}`;
+      if (S.tl && e.busy && S.tl.finished) newTimelineContinue();
       break;
   }
   render();
 }
+/** A new stretch of work after the case was finished once (the caller spoke again). */
+function newTimelineContinue() {
+  const old = S.tl;
+  S.tl = new Timeline({ mode: 'operator', title: 'Parky’s activity', collapsible: false, ucNames: UC_NAME });
+  S.tl.stamp(CUR);
+  S.tl.el.classList.add('ops');
+  old.el.after(S.tl.el);
+}
 
 render();
-init().catch((e) => { $('modelInfo').className = 'status off'; $('modelInfo').querySelector('.txt').textContent = 'Unable to connect'; toast(e.message); });
+init().catch((e) => { PO.setModelStatus(null); toast(`Can’t reach the server: ${e.message}`); });
 new EventSource('/api/events').onmessage = (m) => handle(JSON.parse(m.data));
 </script>
 </body>

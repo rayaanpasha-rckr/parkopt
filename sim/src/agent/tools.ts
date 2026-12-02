@@ -4,9 +4,13 @@
 import type { SimDesignaApi } from '../api/designa-api.ts';
 import { localToMs, SEC } from '../core/clock.ts';
 import { gate, type Approval, type CaseContext } from './guard.ts';
+import type { CardOutcome } from '../systems/payments.ts';
+import { failedPayment, STAFF_ONLY_ACTIONS } from './handoff.ts';
 
 /** Asks a human to approve. Returns the approver's name, or null if refused. */
 export type Approver = (approval: Exclude<Approval, 'NONE'>, what: string) => Promise<string | null>;
+/** The customer at the card reader: how their tap went, or null if they did not pay. */
+export type CardReader = (amountCents: number) => Promise<CardOutcome | null>;
 
 export interface ActionLogEntry {
   at: string;
@@ -27,6 +31,8 @@ export interface ToolEnv {
   actionSeq: number;
   /** Staff are real people in the UI console: pages are acknowledged by them, not by the simulator. */
   liveStaff?: boolean;
+  /** A real customer pays at the reader (chat). Omitted: the simulator taps an approved card at once (CLI/eval). */
+  cardReader?: CardReader;
   /** Set once the agent has been told not to page staff just to obtain an approval. */
   pageNudged?: boolean;
 }
@@ -83,7 +89,7 @@ export const ACTIONS: Record<string, string> = {
   set_workflow: 'uc,reason | pick UC01-UC05; loads its SOP. Required before any gated action. Can be changed later.',
   // reads (free)
   get_lane_events: 'laneId,from?,to?,type? | lane events (presence, LPR, ticket, payment, barrier, prompts, passages). Default last 5 min',
-  find_sessions: 'sessionId?,plate?,plateFuzzy?,carrierIdSuffix?,status?,laneId?,enteredFrom?,enteredTo? | parking sessions as of now',
+  find_sessions: 'sessionId?,plate?,plateFuzzy?,carrierIdSuffix?,status?(OPEN|PAID|CLOSED),laneId?,enteredFrom?,enteredTo?(HH:MM) | parking sessions as of now',
   get_lpr_reads: 'laneId?,plate?,plateFuzzy?,sessionId?,from?,to?,minConfidence? | plate reads with confidence, candidates, vehicle, image caption',
   find_payments: 'sessionId?,laneId?,from?,to? | card payments: processor status + whether PARCS posted them',
   get_payment_status: 'processorRef | query processor by original reference',
@@ -95,7 +101,7 @@ export const ACTIONS: Record<string, string> = {
   wait: 'seconds | let time pass, max 120 per call, 600 per case',
   // actions (safety-gated; approval is requested automatically when the SOP needs it)
   open_barrier: 'laneId,sessionId,reason | exits need session PAID',
-  request_payment: 'laneId,sessionId,amountCents | card reader charge; blocked if a payment is captured/pending',
+  request_payment: 'laneId,sessionId,amountCents | arm the exit card reader and wait for the CUSTOMER to tap a card (tell them first); result says approved/declined/did not pay; blocked if a payment is captured/pending',
   link_payment: 'processorRef,sessionId | post a captured payment to a session',
   close_session: 'sessionId,laneId,passageId | after an observed passage (passageId from barrier result or VEHICLE_PASSAGE)',
   reset_antipassback: 'credentialId,reason | set anti-passback NEUTRAL',
@@ -113,10 +119,16 @@ export const catalogText = () => Object.entries(ACTIONS).map(([n, d]) => `${n}($
 
 // ---------------------------------------------------------------- execution
 
-function t(api: SimDesignaApi, hhmm: unknown): number | undefined {
-  if (typeof hhmm !== 'string' || !hhmm) return undefined;
-  const time = hhmm.length === 5 ? `${hhmm}:00` : hhmm;
-  return localToMs(api.w.meta.businessDate, time, api.w.facility.tz);
+/** A model-supplied time: HH:MM[:SS], H:MM AM/PM, or an ISO timestamp with offset. Throws a readable error otherwise. */
+function t(api: SimDesignaApi, v: unknown): number | undefined {
+  if (typeof v !== 'string' || !v.trim()) return undefined;
+  const x = v.trim();
+  if (/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(x) && !Number.isNaN(Date.parse(x))) return Date.parse(x);
+  const m = x.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?$/);
+  let h = m ? Number(m[1]) : NaN;
+  if (m?.[4]) h = (h % 12) + (/p/i.test(m[4]) ? 12 : 0);
+  if (!m || h > 23 || Number(m[2]) > 59 || Number(m[3] ?? 0) > 59) throw new Error(`bad time "${v}": use HH:MM or HH:MM:SS`);
+  return localToMs(api.w.meta.businessDate, `${String(h).padStart(2, '0')}:${m[2]}:${m[3] ?? '00'}`, api.w.facility.tz);
 }
 
 const s = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
@@ -139,7 +151,7 @@ async function gated(env: ToolEnv, action: string, args: Record<string, unknown>
     }
     entry.gate = `APPROVED:${approvedBy}`;
   } else entry.gate = 'ALLOW';
-  const result = run(approvedBy);
+  const result = await run(approvedBy);
   entry.executed = true;
   entry.result = compact(result);
   return toText(result);
@@ -154,6 +166,8 @@ export async function runTool(env: ToolEnv, name: string, a: Record<string, unkn
     case 'get_lane_events':
       return toText(api.getLaneEvents({ laneId: s(a.laneId), fromMs: t(api, a.from) ?? api.now().ms - 5 * 60 * SEC, toMs: t(api, a.to), type: s(a.type) }));
     case 'find_sessions':
+      // An unknown status would silently match nothing and read as "no session".
+      if (s(a.status) && !['OPEN', 'PAID', 'CLOSED'].includes(String(a.status).toUpperCase())) throw new Error(`bad status "${a.status}": use OPEN, PAID or CLOSED`);
       return toText(api.findSessions({
         sessionId: s(a.sessionId), plate: s(a.plate), plateFuzzy: s(a.plateFuzzy), carrierIdSuffix: s(a.carrierIdSuffix),
         status: s(a.status), laneId: s(a.laneId), enteredFromMs: t(api, a.enteredFrom), enteredToMs: t(api, a.enteredTo),
@@ -189,9 +203,22 @@ export async function runTool(env: ToolEnv, name: string, a: Record<string, unkn
     case 'open_barrier':
       return gated(env, 'BARRIER_OPEN', a, (by) =>
         api.commandBarrierOpen({ actionId: actionId(), laneId: String(a.laneId), requestedBy: 'AI-AGENT', approvedBy: by, reason: String(a.reason ?? '') }));
-    case 'request_payment':
-      return gated(env, 'REQUEST_PAYMENT', a, () =>
-        api.requestPayment({ actionId: actionId(), laneId: String(a.laneId), sessionId: String(a.sessionId), amountCents: Number(a.amountCents) }));
+    case 'request_payment': {
+      // No blind retries: one failed attempt at the reader (declined / not paid) and staff take over.
+      const prior = failedPayment(env.log);
+      if (prior) {
+        const reason = 'A payment you requested already failed. Retrying the reader is never allowed: hand off to staff.';
+        env.log.push({ at: api.now().local.slice(11, 19), action: 'REQUEST_PAYMENT', args: a, gate: 'BLOCKED', executed: false, reason });
+        return toText({ blocked: true, reason });
+      }
+      return gated(env, 'REQUEST_PAYMENT', a, async () => {
+        const id = actionId();
+        // The reader is armed; nothing is charged until the customer taps a card.
+        const outcome = env.cardReader ? await env.cardReader(Number(a.amountCents)) : 'SUCCESS';
+        if (!outcome) return { accepted: false, status: 'CUSTOMER_DID_NOT_PAY', detail: { note: 'Reader timed out or the customer cancelled; nothing was charged.' } };
+        return api.requestPayment({ actionId: id, laneId: String(a.laneId), sessionId: String(a.sessionId), amountCents: Number(a.amountCents), simulateOutcome: outcome });
+      });
+    }
     case 'link_payment':
       return gated(env, 'LINK_PAYMENT_TO_SESSION', a, (by) =>
         api.linkPaymentToSession({ actionId: actionId(), processorRef: String(a.processorRef), sessionId: String(a.sessionId), approvedBy: by ?? 'AI-AGENT' }));
@@ -208,7 +235,9 @@ export async function runTool(env: ToolEnv, name: string, a: Record<string, unkn
       // Models often page a manager to "get approval" instead of calling the action (the gate asks for approval itself).
       // Hold such a page back once, unless an action was already refused or blocked. A second attempt goes through.
       const triedAndFailed = env.log.some((e) => e.gate === 'REFUSED' || e.gate === 'BLOCKED');
-      if (!env.pageNudged && !triedAndFailed && /approv|authori[sz]/i.test(String(a.message ?? ''))) {
+      // Only a short request for sign-off is held back; a full handoff packet (which names the authority needed) goes out.
+      const msg = String(a.message ?? '');
+      if (!env.pageNudged && !triedAndFailed && msg.length < 200 && /\b(please approve|approve (the|this|my)|need(s|ed)? (your |an? )?approval|approval (for|to)|authori[sz]e (the|this))\b/i.test(msg)) {
         env.pageNudged = true;
         return toText({
           paged: false,
@@ -235,7 +264,12 @@ export async function runTool(env: ToolEnv, name: string, a: Record<string, unkn
     case 'record_case_action': {
       const action = String(a.action);
       if (!CASE_ACTIONS.includes(action)) return toText({ error: `Unknown case action ${action}.` });
-      return gated(env, action, a, (by) => ({ recorded: true, action, approvedBy: by, note: 'Recorded on the case for staff to carry out; no system command in the POC.' }));
+      return gated(env, action, a, (by) => ({
+        recorded: true, action, approvedBy: by,
+        ...(STAFF_ONLY_ACTIONS.includes(action)
+          ? { notDone: true, note: 'NOT DONE: no system can do this. A staff member must carry it out with the customer, so hand off (page_staff). Never tell the caller it is done.' }
+          : { note: 'Recorded as follow-up work for staff.' }),
+      }));
     }
     default:
       return toText({ error: `Unknown tool ${name}.` });

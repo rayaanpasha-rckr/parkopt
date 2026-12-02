@@ -87,7 +87,7 @@ export function brief(name: string, out: string): string {
     case 'page_staff':
       return `${o.status} page=${o.detail?.pageId ?? '-'} to ${o.staffId}${o.onShiftNow === false ? ' (OFF SHIFT)' : ''}${o.next ? `. ${o.next}` : ''}`;
     case 'record_case_action':
-      return `recorded ${o.action}${o.approvedBy ? ` approved by ${o.approvedBy}` : ''}`;
+      return `recorded ${o.action}${o.approvedBy ? ` approved by ${o.approvedBy}` : ''}${o.notDone ? `. ${o.note}` : ''}`;
     default:
       // commands: {accepted,status,detail}
       if ('accepted' in o) return `${o.accepted ? '' : 'REJECTED '}${o.status} ${kv(o.detail, ['note', 'ack', 'row'])}`.trim();

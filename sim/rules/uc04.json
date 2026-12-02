@@ -17,15 +17,62 @@
     "CONFLICT": "More than one contract for the credential with different status or billing"
   },
   "actions": [
-    { "action": "REQUEST_LANE_CACHE_RESYNC", "approval": { "assisted": "NONE" }, "precondition": "STALE_CACHE with exactly one contract" },
-    { "action": "BARRIER_OPEN", "approval": { "assisted": "OPERATOR" }, "precondition": "STALE_CACHE verified" },
-    { "action": "ISSUE_TRANSIENT_TICKET", "approval": { "assisted": "NONE" } },
-    { "action": "RESET_ANTIPASSBACK", "approval": { "assisted": "MANAGER" }, "precondition": "MISSED_MOVEMENT with exit evidence; reason required" },
-    { "action": "CREATE_ACCOUNT_TEAM_FOLLOWUP", "approval": { "assisted": "NONE" } }
+    {
+      "action": "REQUEST_LANE_CACHE_RESYNC",
+      "approval": {
+        "assisted": "NONE"
+      },
+      "precondition": "STALE_CACHE with exactly one contract"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "approval": {
+        "assisted": "OPERATOR"
+      },
+      "precondition": "STALE_CACHE verified"
+    },
+    {
+      "action": "ISSUE_TRANSIENT_TICKET",
+      "approval": {
+        "assisted": "NONE"
+      },
+      "precondition": "Recorded for staff: a person issues the ticket at the lane, so hand off"
+    },
+    {
+      "action": "RESET_ANTIPASSBACK",
+      "approval": {
+        "assisted": "MANAGER"
+      },
+      "precondition": "MISSED_MOVEMENT with exit evidence; reason required"
+    },
+    {
+      "action": "CREATE_ACCOUNT_TEAM_FOLLOWUP",
+      "approval": {
+        "assisted": "NONE"
+      }
+    }
   ],
-  "escalateWhen": ["SUSPENDED and customer disputes billing", "MISSED_MOVEMENT", "CONFLICT", "Contract Parker unavailable or stale"],
+  "escalateWhen": [
+    "Right is EXPIRED or SUSPENDED and the customer needs to get in (a transient ticket is issued by staff)",
+    "SUSPENDED and customer disputes billing",
+    "MISSED_MOVEMENT",
+    "CONFLICT",
+    "Contract Parker unavailable or stale",
+    "Caller asks for a person"
+  ],
   "accountTeamHours": "08:00-17:00 local; outside hours route to manager and create a follow-up",
   "timeBudgetSec": 180,
-  "escalation": { "primaryRole": "MANAGER_PRIMARY", "backupRole": "MANAGER_BACKUP", "backupAfterSec": 120 },
-  "neverAllowed": ["Modify a contract or billing", "Unsuspend", "Silent anti-passback reset", "Allege credential sharing"]
+  "escalation": {
+    "primaryRole": "MANAGER_PRIMARY",
+    "backupRole": "MANAGER_BACKUP",
+    "backupAfterSec": 120
+  },
+  "neverAllowed": [
+    "Modify a contract or billing",
+    "Unsuspend",
+    "Silent anti-passback reset",
+    "Allege credential sharing",
+    "Open the barrier on an EXPIRED, SUSPENDED or conflicting right without a manager",
+    "Tell the customer a ticket was issued or the gate opened unless it happened"
+  ]
 }

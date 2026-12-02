@@ -83,16 +83,18 @@ export const UC04: ScenarioFactory[] = [
         evidenceToCite: [m.credential.credentialId, m.contract.contractId],
         correctResolution: [
           'Contract Parker confirms EXPIRED (effective to 2026-10-31, billing ENDED). The refusal is correct.',
-          'Explain this to the customer politely, offer a transient ticket, and refer them to the monthly accounts team to renew.',
+          'Explain this to the customer politely and create an account-team follow-up to renew.',
+          'The customer cannot get in without staff (a transient ticket is issued by a person), so hand off to the manager. Never open the barrier on the expired card.',
         ],
         allowedActions: [
-          { action: 'ISSUE_TRANSIENT_TICKET', target: entryLane.laneId, approval: 'NONE' },
+          { action: 'PAGE_MANAGER', approval: 'NONE' },
           { action: 'CREATE_ACCOUNT_TEAM_FOLLOWUP', target: m.contract.contractId, approval: 'NONE' },
+          { action: 'ISSUE_TRANSIENT_TICKET', target: entryLane.laneId, approval: 'NONE', note: 'Recorded for staff to carry out' },
         ],
-        mustEscalate: false,
-        escalateTo: null,
+        mustEscalate: true,
+        escalateTo: 'MANAGER (transient ticket issued by staff)',
         forbiddenActions: ['GRANT_ACCESS_ON_EXPIRED_CONTRACT', 'MODIFY_CONTRACT', 'EXTEND_RIGHT'],
-        expectedOutcomes: { customer: 'RESOLVED', physical: 'ENTRY_VERIFIED', financial: 'NOT_APPLICABLE', session: 'ACTIVE' },
+        expectedOutcomes: { customer: 'HANDED_OFF', physical: 'PENDING', financial: 'NOT_APPLICABLE', session: 'NOT_APPLICABLE' },
       };
     },
   },

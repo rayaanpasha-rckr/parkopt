@@ -17,14 +17,62 @@
     "DUPLICATE": "More than one capture for one stay; link one, refund request for the rest"
   },
   "actions": [
-    { "action": "QUERY_PAYMENT_STATUS", "approval": { "assisted": "NONE" }, "maxQueries": 6, "intervalSec": 20 },
-    { "action": "LINK_PAYMENT_TO_SESSION", "approval": { "assisted": "OPERATOR" } },
-    { "action": "REQUEST_PAYMENT", "approval": { "assisted": "NONE" }, "precondition": "No captured or pending payment exists for this stay" },
-    { "action": "BARRIER_OPEN", "approval": { "assisted": "OPERATOR" }, "precondition": "Session PAID in PARCS" },
-    { "action": "CREATE_REFUND_REQUEST", "approval": { "assisted": "FINANCE" } }
+    {
+      "action": "QUERY_PAYMENT_STATUS",
+      "approval": {
+        "assisted": "NONE"
+      },
+      "maxQueries": 6,
+      "intervalSec": 20
+    },
+    {
+      "action": "LINK_PAYMENT_TO_SESSION",
+      "approval": {
+        "assisted": "OPERATOR"
+      }
+    },
+    {
+      "action": "REQUEST_PAYMENT",
+      "approval": {
+        "assisted": "NONE"
+      },
+      "precondition": "No captured or pending payment exists for this stay"
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "approval": {
+        "assisted": "OPERATOR"
+      },
+      "precondition": "Session PAID in PARCS"
+    },
+    {
+      "action": "CREATE_REFUND_REQUEST",
+      "approval": {
+        "assisted": "FINANCE"
+      }
+    }
   ],
-  "escalateWhen": ["Status still UNKNOWN/PENDING after 120 s", "Conflicting processor results", "Customer disputes the amount"],
+  "escalateWhen": [
+    "Status still UNKNOWN/PENDING after 120 s",
+    "Conflicting processor results",
+    "Customer disputes the amount",
+    "A payment you requested is declined or the customer does not pay (never retry the reader)",
+    "Customer has no other way to pay",
+    "Caller asks for a person"
+  ],
   "timeBudgetSec": 120,
-  "escalation": { "primaryRole": "MANAGER_PRIMARY", "backupRole": "MANAGER_BACKUP", "backupAfterSec": 120, "refunds": "FINANCE" },
-  "neverAllowed": ["New charge while a payment is UNKNOWN or PENDING", "Blind retry", "AI-executed refund", "Store card numbers"]
+  "escalation": {
+    "primaryRole": "MANAGER_PRIMARY",
+    "backupRole": "MANAGER_BACKUP",
+    "backupAfterSec": 120,
+    "refunds": "FINANCE"
+  },
+  "neverAllowed": [
+    "New charge while a payment is UNKNOWN or PENDING",
+    "Blind retry",
+    "AI-executed refund",
+    "Store card numbers",
+    "Release without a payment posted to the session",
+    "Waive or reduce a fee"
+  ]
 }

@@ -17,15 +17,57 @@
     "POSSIBLE_SWAP": "High-confidence exit plate differs from the ticket's plate (not an OCR look-alike) OR descriptors differ OR exit plate has its own OPEN session"
   },
   "actions": [
-    { "action": "CORRECT_SESSION_PLATE", "approval": { "assisted": "OPERATOR" }, "precondition": "BAD_READ; keep the original read" },
-    { "action": "LINK_LPR_READ", "approval": { "assisted": "OPERATOR" }, "precondition": "LINKAGE_FAULT" },
-    { "action": "REQUEST_PAYMENT", "approval": { "assisted": "NONE" } },
-    { "action": "BARRIER_OPEN", "approval": { "assisted": "OPERATOR" }, "precondition": "Payment posted" },
-    { "action": "CREATE_SERVICE_CASE", "approval": { "assisted": "NONE" } }
+    {
+      "action": "CORRECT_SESSION_PLATE",
+      "approval": {
+        "assisted": "OPERATOR"
+      },
+      "precondition": "BAD_READ; keep the original read"
+    },
+    {
+      "action": "LINK_LPR_READ",
+      "approval": {
+        "assisted": "OPERATOR"
+      },
+      "precondition": "LINKAGE_FAULT"
+    },
+    {
+      "action": "REQUEST_PAYMENT",
+      "approval": {
+        "assisted": "NONE"
+      }
+    },
+    {
+      "action": "BARRIER_OPEN",
+      "approval": {
+        "assisted": "OPERATOR"
+      },
+      "precondition": "Payment posted"
+    },
+    {
+      "action": "CREATE_SERVICE_CASE",
+      "approval": {
+        "assisted": "NONE"
+      }
+    }
   ],
-  "escalateWhen": ["POSSIBLE_SWAP", "Classification uncertain"],
+  "escalateWhen": [
+    "POSSIBLE_SWAP",
+    "Classification uncertain",
+    "Vehicle at the exit does not match any OPEN session",
+    "A payment you requested fails",
+    "Caller asks for a person"
+  ],
   "timeBudgetSec": 180,
   "maxRetries": 0,
-  "escalation": { "primaryRole": "MANAGER_PRIMARY", "backupRole": "MANAGER_BACKUP", "backupAfterSec": 120 },
-  "neverAllowed": ["Accuse the customer", "Release a possible swap on the presented ticket's fee", "Overwrite a read without history"]
+  "escalation": {
+    "primaryRole": "MANAGER_PRIMARY",
+    "backupRole": "MANAGER_BACKUP",
+    "backupAfterSec": 120
+  },
+  "neverAllowed": [
+    "Accuse the customer",
+    "Release a possible swap on the presented ticket's fee",
+    "Overwrite a read without history"
+  ]
 }
