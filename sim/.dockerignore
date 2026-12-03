@@ -1,6 +1,6 @@
 .env
 node_modules
 data/agent-runs
-reports
 test
 *.md
+!reports/*.md

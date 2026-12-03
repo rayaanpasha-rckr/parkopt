@@ -5,6 +5,7 @@ ENV NODE_ENV=production PORT=3000
 COPY --chown=node:node src ./src
 COPY --chown=node:node data ./data
 COPY --chown=node:node rules ./rules
+COPY --chown=node:node reports ./reports
 COPY --chown=node:node package.json ./
 USER node
 EXPOSE 3000
