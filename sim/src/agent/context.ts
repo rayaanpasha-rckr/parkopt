@@ -4,7 +4,7 @@
 type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const MAX_ITEMS = 8;
-const short = (s: unknown) => (typeof s === 'string' ? s.replace(/^HOU-LAB-/, '') : s);
+const short = (s: unknown) => s; // keep full lane ids: an abbreviated id gets reused in queries and matches nothing
 const usd = (c: unknown) => (typeof c === 'number' ? `$${(c / 100).toFixed(2)}` : '-');
 const kv = (o: J | undefined, skip: string[] = []) =>
   Object.entries(o ?? {})
@@ -42,7 +42,7 @@ function contract(r: J): string {
   const c = r.credential ?? {};
   const cache = r.laneCache ? `cache=${r.laneCache.contractId}:${r.laneCache.cachedRightStatus} to ${r.laneCache.cachedEffectiveTo} synced ${r.laneCache.syncedAt}` : 'cache=none';
   const cons = (r.contracts ?? [])
-    .map((k: J) => `${k.contractId} ${k.rightStatus}${k.statusReason ? `(${k.statusReason})` : ''} ${k.effectiveFrom}..${k.effectiveTo} bill=${k.billingStatus} acct=${k.accountId} plates=${(k.vehicles ?? []).map((v: J) => v.plate).join('/')}`)
+    .map((k: J) => `${k.contractId} ${k.rightStatus}${k.statusReason ? `(${k.statusReason})` : ''} ${k.effectiveFrom}..${k.effectiveTo} bill=${k.billingStatus} mod=${k.lastModifiedAt} acct=${k.accountId} plates=${(k.vehicles ?? []).map((v: J) => v.plate).join('/')}`)
     .join(' & ');
   return `${c.credentialId} card..${String(c.carrierId ?? '').slice(-4)} apb=${c.apbState}${c.apbUpdatedAt ? `@${c.apbUpdatedAt}` : ''} ${cache} | ${cons}`;
 }
@@ -62,6 +62,17 @@ export function brief(name: string, out: string): string {
   const d = o.data;
   const notes = o.notes?.length && d == null ? ` (${o.notes.join(' ')})` : '';
   switch (name) {
+    case 'find_customer_records': {
+      const m = (x: J) => (x.matchedBy === 'PLATE_LOOKALIKE' ? '~' : '');
+      return [
+        `sessions: ${list(d.sessions, (x: J) => m(x) + session(x))}`,
+        `reads: ${list(d.lprReads, (x: J) => m(x) + read(x))}`,
+        `payments: ${list(d.payments, payment)}`,
+        `monthly: ${list(d.monthlyRights, (x: J) => m(x) + contract(x))}`,
+        `SIGNALS: ${d.signals.length ? d.signals.join(' ') : 'none'}`,
+        '(~ = look-alike plate only; a record is evidence, not permission)',
+      ].join(' || ');
+    }
     case 'find_sessions':
       return list(d, session);
     case 'get_lpr_reads':

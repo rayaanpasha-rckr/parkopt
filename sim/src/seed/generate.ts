@@ -71,7 +71,9 @@ export function generateWorld(seed = 42, profile: Profile = 'lab', only?: string
   // Scenario trigger slots, 4 minutes apart from 17:00. Baseline traffic avoids +/-90 s around each.
   const first = at(sim, FIRST_SLOT);
   const slots = factories.map((_, i) => first + i * SLOT_SPACING_MS);
-  const isReserved = (ms: number) => slots.some((s) => ms > s - 90 * SEC && ms < s + 90 * SEC);
+  // Background cars stay clear of each situation: its lane events start up to ~110 s before the slot, and a background
+  // exit takes ~25 s, so nothing may start from 150 s before to 90 s after (two cars never share one barrier).
+  const isReserved = (ms: number) => slots.some((s) => ms > s - 150 * SEC && ms < s + 90 * SEC);
 
   const size = profile === 'lab' ? { transients: 40, monthlies: 12 } : { transients: 160, monthlies: 48 };
   generateBaseline(fork(sim, 'baseline'), { ...size, isReserved });

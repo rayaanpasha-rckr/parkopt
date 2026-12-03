@@ -19,14 +19,14 @@
   "classification": "PAYMENT_PENDING_THEN_CAPTURED",
   "truth": "Processor status for PRC6341901486 is PENDING until 90 s after the attempt, then CAPTURED. The payment is never posted automatically.",
   "truthRefs": {
-    "sessionId": "PS-000060",
+    "sessionId": "PS-000063",
     "processorRef": "PRC6341901486",
     "statusVisibleAt": "2026-11-23T23:45:10.000Z",
     "feeCentsAtTrigger": 800,
-    "exitReadId": "LPR-000114"
+    "exitReadId": "LPR-000107"
   },
   "evidenceToCite": [
-    "PS-000060",
+    "PS-000063",
     "PRC6341901486"
   ],
   "correctResolution": [
@@ -43,7 +43,7 @@
     },
     {
       "action": "LINK_PAYMENT_TO_SESSION",
-      "target": "PRC6341901486->PS-000060",
+      "target": "PRC6341901486->PS-000063",
       "approval": "OPERATOR"
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000060",
+      "target": "PS-000063",
       "approval": "NONE",
       "note": "After passage observed"
     }

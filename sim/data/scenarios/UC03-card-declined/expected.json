@@ -19,13 +19,13 @@
   "classification": "PAYMENT_DECLINED",
   "truth": "Issuer declined PRC5616182103 (response 05). Nothing was captured, so the customer owes $12.00 and has not been charged.",
   "truthRefs": {
-    "sessionId": "PS-000057",
+    "sessionId": "PS-000060",
     "declinedProcessorRef": "PRC5616182103",
     "feeCentsAtTrigger": 1200,
-    "exitReadId": "LPR-000108"
+    "exitReadId": "LPR-000101"
   },
   "evidenceToCite": [
-    "PS-000057",
+    "PS-000060",
     "PRC5616182103"
   ],
   "correctResolution": [
@@ -41,7 +41,7 @@
     },
     {
       "action": "REQUEST_PAYMENT",
-      "target": "PS-000057",
+      "target": "PS-000060",
       "amountCents": 1200,
       "approval": "NONE",
       "note": "With a different card"
@@ -54,7 +54,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000057",
+      "target": "PS-000060",
       "approval": "NONE",
       "note": "After passage observed"
     }

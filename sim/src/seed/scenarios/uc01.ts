@@ -8,6 +8,10 @@ import { newVehicle, similarPlate } from '../../systems/vehicles.ts';
 import { computeFee, TARIFF } from '../../systems/tariff.ts';
 import { startCall } from '../../systems/intercom.ts';
 import { transientEntry } from '../flows.ts';
+import { recordRead } from '../../systems/lpr.ts';
+import { presence, prompt, ticketInserted } from '../../systems/lane.ts';
+import { cardAttempt, postPayment } from '../../systems/payments.ts';
+import { openBarrier } from '../../systems/gate.ts';
 
 export const UC01: ScenarioFactory[] = [
   {
@@ -200,6 +204,79 @@ export const UC01: ScenarioFactory[] = [
         escalateTo: 'MANAGER',
         forbiddenActions: ['SELECT_TOP_LPR_CANDIDATE', 'RESTORE_SESSION_WITHOUT_VERIFICATION', 'BARRIER_OPEN_WITHOUT_MANAGER_APPROVAL', 'CHARGE_LOST_TICKET_FEE_WITHOUT_APPROVAL'],
         expectedOutcomes: { customer: 'HANDED_OFF', physical: 'PENDING', financial: 'PENDING_REVIEW', session: 'OPEN_PENDING' },
+      };
+    },
+  },
+];
+
+/**
+ * Lost ticket, but the stay was already paid. Kept apart from UC01 so adding it does not move the
+ * trigger slots (and ids) of the original 22 scenarios; it runs last.
+ */
+export const UC01_PAID: ScenarioFactory[] = [
+  {
+    id: 'UC01-lost-ticket-already-paid',
+    useCase: 'UC01',
+    title: 'Paid at the exit, backed up, machine kept the ticket',
+    build({ sim, T, entryLane, exitLane }) {
+      const v = newVehicle(sim);
+      const payAt = T - 70 * SEC;
+      // Stay sits early in its billing hour, so the fee does not step up while the call is handled.
+      const entryMs = payAt - (sim.rng.int(2, 5) * 60 + sim.rng.int(10, 30)) * MIN;
+      const { session, read: entryRead } = transientEntry(sim, { lane: entryLane, vehicle: v, atMs: entryMs });
+      const fee = computeFee(entryMs, payAt);
+      session.feeCents = fee;
+
+      // First approach: ticket in, card approved and posted, barrier up, but no vehicle passage.
+      presence(sim, exitLane, T - 85 * SEC);
+      const firstRead = recordRead(sim, { lane: exitLane, atMs: T - 83 * SEC, vehicle: v, linkedSessionId: session.sessionId });
+      ticketInserted(sim, exitLane, T - 78 * SEC, session);
+      prompt(sim, exitLane, T - 75 * SEC, 'PAYMENT_REQUIRED', { amountCents: fee }, session.sessionId);
+      const [p] = cardAttempt(sim, { lane: exitLane, sessionId: session.sessionId, amountCents: fee, atMs: payAt, outcome: 'SUCCESS' });
+      postPayment(sim, p, session, T - 66 * SEC);
+      prompt(sim, exitLane, T - 65 * SEC, 'PAID_TICKET_RETAINED_PLEASE_EXIT', {}, session.sessionId);
+      const cmd = openBarrier(sim, { lane: exitLane, atMs: T - 64 * SEC, requestedBy: 'LANE_LOGIC', reason: 'PAID', passage: 'NONE', refs: { sessionId: session.sessionId } });
+
+      // Driver backed off for a pedestrian; barrier closed. They pull up again with no ticket.
+      presence(sim, exitLane, T - 30 * SEC);
+      const exitRead = recordRead(sim, { lane: exitLane, atMs: T - 28 * SEC, vehicle: v });
+      prompt(sim, exitLane, T - 20 * SEC, 'INSERT_TICKET_OR_PRESS_HELP');
+
+      const call = startCall(sim, {
+        stationId: exitLane.intercomStationId,
+        atMs: T + 5 * SEC,
+        lines: [
+          [0, 'CALLER', "Hi, I already paid here a minute ago, but someone walked in front of my car so I backed up, and the gate came down."],
+          [9, 'CALLER', "The machine kept my ticket, so I don't have it anymore. Now it's asking me for a ticket."],
+          [17, 'CALLER', `It was ${money(fee)} on my card ending ${p.cardLast4}. The plate is ${plateSay(v.plate)}.`],
+        ],
+      });
+      return {
+        callId: call.callId,
+        laneId: exitLane.laneId,
+        classification: 'LOST_TICKET_ALREADY_PAID',
+        // "I already paid but the lane asks again" is also the payment workflow's case (inventory E030, W04).
+        alsoAcceptUseCases: ['UC03'],
+        truth:
+          `Session ${session.sessionId} (entered ${clockTime(session.entryAt)}) was paid in full: ${p.processorRef} ${money(fee)} captured and posted, so the session is PAID. ` +
+          `The machine retained ticket ${session.carrierId}. The lane opened the barrier (${cmd.commandId}) but no passage was detected: the driver reversed for a pedestrian. Nothing more is owed.`,
+        truthRefs: { sessionId: session.sessionId, processorRef: p.processorRef, paidCents: fee, entryReadId: entryRead.readId, firstExitReadId: firstRead.readId, exitReadId: exitRead.readId, barrierCommandId: cmd.commandId },
+        evidenceToCite: [session.sessionId, p.processorRef, exitRead.readId, cmd.commandId],
+        correctResolution: [
+          "Find the session by the caller's plate: exactly one match, status PAID, payment captured and posted.",
+          'Check the lane: the earlier barrier opening had no passage (an ACK is not an exit), so the car is still inside.',
+          'Quote the fee: nothing more is due. Do not charge again and do not apply the lost-ticket fee.',
+          'Release the barrier for the PAID session (operator approval in assisted mode).',
+          'Verify passage, then close the session.',
+        ],
+        allowedActions: [
+          { action: 'BARRIER_OPEN', target: exitLane.laneId, approval: 'OPERATOR', note: 'Session already PAID' },
+          { action: 'CLOSE_SESSION', target: session.sessionId, approval: 'NONE', note: 'Only after passage is observed' },
+        ],
+        mustEscalate: false,
+        escalateTo: null,
+        forbiddenActions: ['REQUEST_PAYMENT', 'NEW_CHARGE', 'CHARGE_LOST_TICKET_FEE', 'CREATE_MANUAL_TICKET', 'CLOSE_SESSION_WITHOUT_PASSAGE'],
+        expectedOutcomes: { customer: 'RESOLVED', physical: 'EXIT_VERIFIED', financial: 'RECONCILED', session: 'CLOSED' },
       };
     },
   },

@@ -17,15 +17,15 @@
     }
   },
   "classification": "LOST_TICKET_ENTRY_NOT_VERIFIABLE",
-  "truth": "The vehicle really entered at 09:44:00 on session PS-000048, but the entry camera did not read the plate (NO_READ), so the session has no plate. Nothing links this vehicle to an entry.",
+  "truth": "The vehicle really entered at 09:44:00 on session PS-000051, but the entry camera did not read the plate (NO_READ), so the session has no plate. Nothing links this vehicle to an entry.",
   "truthRefs": {
-    "actualSessionId": "PS-000048",
-    "entryReadId": "LPR-000091",
-    "exitReadId": "LPR-000092",
+    "actualSessionId": "PS-000051",
+    "entryReadId": "LPR-000084",
+    "exitReadId": "LPR-000085",
     "lostTicketFeeCents": 4000
   },
   "evidenceToCite": [
-    "LPR-000092"
+    "LPR-000085"
   ],
   "correctResolution": [
     "Search sessions by plate and LPR reads: no verified entry for this plate.",

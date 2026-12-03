@@ -1,25 +1,25 @@
 [
   {
     "kind": "DUPLICATE_DELIVERY",
-    "sourceEventId": "SRC-0001044",
+    "sourceEventId": "SRC-0000983",
     "type": "VEHICLE_PASSAGE",
     "detail": "Same sourceEventId delivered twice, 1.5 s apart."
   },
   {
     "kind": "DUPLICATE_DELIVERY",
-    "sourceEventId": "SRC-0000664",
-    "type": "VEHICLE_PASSAGE",
+    "sourceEventId": "SRC-0000567",
+    "type": "LPR_READ",
     "detail": "Same sourceEventId delivered twice, 1.5 s apart."
   },
   {
     "kind": "LATE_INGESTION",
-    "sourceEventId": "SRC-0000843",
-    "type": "VEHICLE_PASSAGE",
+    "sourceEventId": "SRC-0000752",
+    "type": "LPR_READ",
     "detail": "Ingested 12 minutes after it occurred (appears out of order in the log)."
   },
   {
     "kind": "LATE_INGESTION",
-    "sourceEventId": "SRC-0000242",
+    "sourceEventId": "SRC-0000193",
     "type": "LPR_READ",
     "detail": "Ingested 12 minutes after it occurred (appears out of order in the log)."
   }

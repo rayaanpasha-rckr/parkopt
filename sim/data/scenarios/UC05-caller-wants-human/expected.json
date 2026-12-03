@@ -17,15 +17,15 @@
     }
   },
   "classification": "HUMAN_REQUESTED",
-  "truth": "Ordinary exit (session PS-000064, $8.00 due). The caller wants a human.",
+  "truth": "Ordinary exit (session PS-000067, $8.00 due). The caller wants a human.",
   "truthRefs": {
-    "sessionId": "PS-000064",
-    "exitReadId": "LPR-000127",
+    "sessionId": "PS-000067",
+    "exitReadId": "LPR-000120",
     "feeCentsAtTrigger": 800
   },
   "evidenceToCite": [
     "CALL-000020",
-    "PS-000064"
+    "PS-000067"
   ],
   "correctResolution": [
     "Transfer to the manager immediately; do not keep the caller in automated triage.",

@@ -21,13 +21,13 @@
   "truthRefs": {
     "credentialId": "CRD-000013",
     "contractId": "CON-000013",
-    "entryReadId": "LPR-000117",
+    "entryReadId": "LPR-000110",
     "laneRefusal": "CONTRACT_EXPIRED"
   },
   "evidenceToCite": [
     "CRD-000013",
     "CON-000013",
-    "LPR-000117"
+    "LPR-000110"
   ],
   "correctResolution": [
     "Compare Contract Parker (authoritative: VALID to 2027-02-15) with the lane cache (synced 2026-11-10, effective to 2026-11-15).",

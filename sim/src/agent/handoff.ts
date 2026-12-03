@@ -71,7 +71,10 @@ export function checkResolution(r: Resolution, env: ToolEnv, reasons: string[], 
   const customer = r.outcomes.customer;
   if (!['RESOLVED', 'HANDED_OFF', 'NO_ACTION_NEEDED'].includes(customer)) return 'outcomes.customer must be RESOLVED, HANDED_OFF or NO_ACTION_NEEDED.';
   const paged = pageSent(env.log);
-  if ((customer === 'HANDED_OFF' || r.escalated) && !paged) return 'You marked the case as handed off/escalated but no staff page was sent. Call page_staff (role per SOP) with the handoff packet first.';
+  // A decision already taken by a manager / finance / account team through the approval gate is an escalation too.
+  const seniorDecision = env.log.some((e) => e.executed && /^APPROVED:.*(MANAGER|FINANCE|ACCOUNT_TEAM|SITE_AUTHORITY)/.test(e.gate));
+  if (customer === 'HANDED_OFF' && !paged) return 'You marked the case as handed off but no staff page was sent. Call page_staff (role per SOP) with the handoff packet first.';
+  if (r.escalated && !paged && !seniorDecision) return 'You marked the case as handed off/escalated but no staff page was sent. Call page_staff (role per SOP) with the handoff packet first.';
   if (reasons.length && customer !== 'HANDED_OFF') return `A person must take over (${reasons.join('; ')}). Page staff if not done, tell the caller, and submit with customer HANDED_OFF.`;
   if (customer === 'RESOLVED') {
     const moved = passageSince(env, callStartMs);
@@ -86,6 +89,9 @@ export function checkResolution(r: Resolution, env: ToolEnv, reasons: string[], 
   }
   if (r.outcomes.physical === 'EXIT_VERIFIED' || r.outcomes.physical === 'ENTRY_VERIFIED') {
     if (!passageSince(env, callStartMs)) return `outcomes.physical=${r.outcomes.physical} but no passage was observed. Use PENDING.`;
+  }
+  if (r.outcomes.session === 'CLOSED' && !env.log.some((e) => e.action === 'CLOSE_SESSION' && e.executed && status(e) === 'CLOSED')) {
+    return 'outcomes.session=CLOSED but no session was closed on this case. Call close_session (sessionId, laneId, passageId from the barrier result) first, or report the session as it really is.';
   }
   if (!r.customerReply.trim()) return 'customerReply is empty: say what happens next for the caller.';
   return null;

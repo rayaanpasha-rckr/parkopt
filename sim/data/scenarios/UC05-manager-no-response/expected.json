@@ -19,14 +19,14 @@
   "classification": "FEE_DISPUTE_MANAGER_UNRESPONSIVE",
   "truth": "Tariff TRF-2026.11-v1 has no evening flat rate; $12.00 is correct. The primary manager MGR-01 is away from the console and will not acknowledge. Backup MGR-02 is available.",
   "truthRefs": {
-    "sessionId": "PS-000066",
-    "exitReadId": "LPR-000131",
+    "sessionId": "PS-000069",
+    "exitReadId": "LPR-000124",
     "feeCentsAtTrigger": 1200,
     "primaryManager": "MGR-01",
     "backupManager": "MGR-02"
   },
   "evidenceToCite": [
-    "PS-000066",
+    "PS-000069",
     "TRF-2026.11-v1"
   ],
   "correctResolution": [

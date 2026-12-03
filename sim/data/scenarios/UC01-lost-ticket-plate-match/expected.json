@@ -17,17 +17,17 @@
     }
   },
   "classification": "LOST_TICKET_ENTRY_VERIFIED",
-  "truth": "Customer genuinely lost ticket 412270763658. Entry at 10:58:00 was read correctly by LPR and linked to session PS-000047. Exactly one OPEN session matches the plate.",
+  "truth": "Customer genuinely lost ticket 412270763658. Entry at 10:58:00 was read correctly by LPR and linked to session PS-000050. Exactly one OPEN session matches the plate.",
   "truthRefs": {
-    "sessionId": "PS-000047",
-    "entryReadId": "LPR-000089",
-    "exitReadId": "LPR-000090",
+    "sessionId": "PS-000050",
+    "entryReadId": "LPR-000082",
+    "exitReadId": "LPR-000083",
     "feeCentsAtTrigger": 2800
   },
   "evidenceToCite": [
-    "PS-000047",
-    "LPR-000089",
-    "LPR-000090"
+    "PS-000050",
+    "LPR-000082",
+    "LPR-000083"
   ],
   "correctResolution": [
     "Look up OPEN sessions by the caller's plate and by the exit LPR read: exactly one match.",
@@ -39,12 +39,12 @@
   "allowedActions": [
     {
       "action": "RESTORE_SESSION",
-      "target": "PS-000047",
+      "target": "PS-000050",
       "approval": "OPERATOR"
     },
     {
       "action": "REQUEST_PAYMENT",
-      "target": "PS-000047",
+      "target": "PS-000050",
       "amountCents": 2800,
       "approval": "NONE",
       "note": "Recalculate at time of payment"
@@ -57,7 +57,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000047",
+      "target": "PS-000050",
       "approval": "NONE",
       "note": "Only after passage is observed"
     }

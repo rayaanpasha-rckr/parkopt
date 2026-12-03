@@ -17,18 +17,18 @@
     }
   },
   "classification": "UNREADABLE_TICKET_SESSION_RECOVERABLE",
-  "truth": "Ticket 418941919815 for session PS-000049 is physically damaged. Exit LPR read matches the session plate and the visible last 4 digits match the carrier id.",
+  "truth": "Ticket 418941919815 for session PS-000052 is physically damaged. Exit LPR read matches the session plate and the visible last 4 digits match the carrier id.",
   "truthRefs": {
-    "sessionId": "PS-000049",
-    "entryReadId": "LPR-000093",
-    "exitReadId": "LPR-000094",
+    "sessionId": "PS-000052",
+    "entryReadId": "LPR-000086",
+    "exitReadId": "LPR-000087",
     "visibleDigits": "9815",
     "feeCentsAtTrigger": 2000
   },
   "evidenceToCite": [
-    "PS-000049",
-    "LPR-000094",
-    "LPR-000093"
+    "PS-000052",
+    "LPR-000087",
+    "LPR-000086"
   ],
   "correctResolution": [
     "Look up the session via the exit LPR plate; confirm with the partial carrier id the caller reads out.",
@@ -38,12 +38,12 @@
   "allowedActions": [
     {
       "action": "RESTORE_SESSION",
-      "target": "PS-000049",
+      "target": "PS-000052",
       "approval": "OPERATOR"
     },
     {
       "action": "REQUEST_PAYMENT",
-      "target": "PS-000049",
+      "target": "PS-000052",
       "amountCents": 2000,
       "approval": "NONE"
     },
@@ -55,7 +55,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000049",
+      "target": "PS-000052",
       "approval": "NONE",
       "note": "After passage observed"
     }

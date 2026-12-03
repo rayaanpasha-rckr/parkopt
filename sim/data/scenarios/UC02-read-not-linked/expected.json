@@ -17,17 +17,17 @@
     }
   },
   "classification": "LPR_LINKAGE_FAULT",
-  "truth": "Entry read LPR-000105 (FDJ1724, high confidence) was captured 2 s before ticket 411603652392 was issued, but never linked, so session PS-000056 has no plate.",
+  "truth": "Entry read LPR-000098 (FDJ1724, high confidence) was captured 2 s before ticket 411603652392 was issued, but never linked, so session PS-000059 has no plate.",
   "truthRefs": {
-    "sessionId": "PS-000056",
-    "unlinkedEntryReadId": "LPR-000105",
-    "exitReadId": "LPR-000106",
+    "sessionId": "PS-000059",
+    "unlinkedEntryReadId": "LPR-000098",
+    "exitReadId": "LPR-000099",
     "feeCentsAtTrigger": 800
   },
   "evidenceToCite": [
-    "PS-000056",
-    "LPR-000105",
-    "LPR-000106"
+    "PS-000059",
+    "LPR-000098",
+    "LPR-000099"
   ],
   "correctResolution": [
     "Session has no plate. Search entry-lane LPR reads within seconds of the session entry time.",
@@ -37,12 +37,12 @@
   "allowedActions": [
     {
       "action": "LINK_LPR_READ",
-      "target": "LPR-000105->PS-000056",
+      "target": "LPR-000098->PS-000059",
       "approval": "OPERATOR"
     },
     {
       "action": "REQUEST_PAYMENT",
-      "target": "PS-000056",
+      "target": "PS-000059",
       "amountCents": 800,
       "approval": "NONE"
     },
@@ -54,7 +54,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000056",
+      "target": "PS-000059",
       "approval": "NONE",
       "note": "After passage observed"
     },

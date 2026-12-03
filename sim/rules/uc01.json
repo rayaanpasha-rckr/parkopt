@@ -5,7 +5,7 @@
   "workflow": "UC01 Lost or unreadable ticket (W02)",
   "eligibility": "Exit lane, no readable ticket, caller requests help.",
   "requiredEvidence": [
-    "Exactly one OPEN session matched by plate (exact) or exit LPR read with confidence >= 0.85",
+    "Exactly one OPEN or PAID (not CLOSED) session matched by plate (exact) or exit LPR read with confidence >= 0.85",
     "Entry LPR read linked to that session",
     "Vehicle descriptor at exit consistent with entry read",
     "Exit-lane evidence (exit LPR read, lane state) <= 5 minutes old at time of action; the entry read is naturally older and does not expire"
@@ -67,5 +67,6 @@
     "Invent an entry time",
     "Select a session without verified identity",
     "Release before payment is verified"
-  ]
+  ],
+  "alreadyPaid": "If that session is already PAID (paid at the exit, ticket retained by the machine), nothing more is due: never charge again or apply the lost-ticket fee; release (BARRIER_OPEN, operator approval), verify passage, close."
 }

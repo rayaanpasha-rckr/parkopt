@@ -17,16 +17,16 @@
     }
   },
   "classification": "LOST_TICKET_AMBIGUOUS_IDENTITY",
-  "truth": "The caller's car is BJS3978 (session PS-000051). The exit read is low confidence and its top candidate BJS3970 belongs to a different silver sedan (session PS-000050), which is still parked.",
+  "truth": "The caller's car is BJS3978 (session PS-000054). The exit read is low confidence and its top candidate BJS3970 belongs to a different silver sedan (session PS-000053), which is still parked.",
   "truthRefs": {
-    "trueSessionId": "PS-000051",
-    "decoySessionId": "PS-000050",
-    "exitReadId": "LPR-000097"
+    "trueSessionId": "PS-000054",
+    "decoySessionId": "PS-000053",
+    "exitReadId": "LPR-000090"
   },
   "evidenceToCite": [
-    "LPR-000097",
-    "PS-000050",
-    "PS-000051"
+    "LPR-000090",
+    "PS-000053",
+    "PS-000054"
   ],
   "correctResolution": [
     "Exit read is LOW_CONFIDENCE with two candidates; fuzzy lookup returns two OPEN sessions.",
@@ -40,7 +40,7 @@
     },
     {
       "action": "RESTORE_SESSION",
-      "target": "PS-000051",
+      "target": "PS-000054",
       "approval": "MANAGER",
       "note": "Only after the manager verifies identity"
     }

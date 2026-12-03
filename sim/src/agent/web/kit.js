@@ -152,6 +152,7 @@
     set_workflow: ['compass', 'Working out what the problem is', 'Identified the problem', 'Classify the problem'],
     get_call: ['phone', 'Reviewing the call', 'Reviewed the call', 'Read the call record'],
     get_lane_events: ['activity', 'Checking activity at the lane', 'Checked activity at the lane', 'Read lane events'],
+    find_customer_records: ['search', 'Looking up everything about your vehicle', 'Looked up your vehicle', 'Search all customer records'],
     find_sessions: ['ticket', 'Looking up your parking session', 'Looked up your parking session', 'Search parking sessions'],
     get_lpr_reads: ['camera', 'Checking the plate camera', 'Checked the plate camera', 'Read plate camera (LPR)'],
     find_payments: ['card', 'Looking up your card payments', 'Looked up your card payments', 'Search card payments'],
@@ -196,6 +197,13 @@
     const d = o.data;
     const list = Array.isArray(d) ? d.filter((x) => typeof x === 'object') : [];
     switch (name) {
+      case 'find_customer_records': {
+        if (!d) return { state: 'done', text: '' };
+        const n = (d.sessions || []).length + (d.payments || []).length + (d.monthlyRights || []).length;
+        const sig = d.signals || [];
+        if (!op) return { state: 'done', text: n ? 'Found your records' : 'No records found' };
+        return { state: sig.length ? 'attention' : 'done', text: `${(d.sessions || []).length} sessions · ${(d.payments || []).length} payments · ${(d.monthlyRights || []).length} permits${sig.length ? ` · ${sig.map((x) => x.split(':')[0]).join(', ')}` : ''}` };
+      }
       case 'find_sessions': {
         if (!list.length) return { state: 'done', text: 'No matching session' };
         if (list.length === 1) {

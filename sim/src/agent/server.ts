@@ -321,6 +321,30 @@ async function readBody(req: http.IncomingMessage): Promise<Record<string, unkno
   return s ? JSON.parse(s) : {};
 }
 
+/** The headline of the last proof report (reports/proof-report.md), as written there. Null if none has been run. */
+function proofSummary() {
+  const file = path.resolve(import.meta.dirname, '../../reports/proof-report.md');
+  if (!fs.existsSync(file)) return { available: false };
+  const md = fs.readFileSync(file, 'utf8');
+  const head = md.split('## Headline')[1]?.split('\n## ')[0] ?? '';
+  const rows = [...head.matchAll(/^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/gm)]
+    .map((m) => ({ label: m[1].replace(/\*\*/g, ''), value: m[2].replace(/\*\*/g, '') }))
+    .filter((r) => r.label && !/^-+$/.test(r.label) && r.label !== ' ');
+  const find = (re: RegExp) => rows.find((r) => re.test(r.label))?.value ?? null;
+  const generated = /^Generated (.+)$/m.exec(md)?.[1] ?? null;
+  return {
+    available: true,
+    generated,
+    calls: /(\d+) calls/.exec(generated ?? '')?.[1] ?? null,
+    correct: find(/handled correctly/i),
+    automated: find(/fully automated/i),
+    handoffs: find(/handed to a person/i),
+    incidents: find(/safety incidents/i),
+    time: find(/handling time/i),
+    cost: find(/cost per call/i),
+  };
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', 'http://localhost');
@@ -341,6 +365,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === 'GET' && p === '/api/setup') return json(res, 200, setupInfo());
+    if (req.method === 'GET' && p === '/api/proof') return json(res, 200, proofSummary());
     if (req.method === 'GET' && p === '/api/sim/catalog') {
       const cfg = llmConfig();
       return json(res, 200, { groups: catalog(), model: cfg.model, hasKey: cfg.local || !!cfg.apiKey });

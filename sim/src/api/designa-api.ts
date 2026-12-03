@@ -72,9 +72,30 @@ export interface ContractRight {
   laneCache: LaneCacheRow | null;
 }
 
+/** How a record was tied to the customer. LOOKALIKE = plate differs by one OCR look-alike character: a lead, not identity. */
+export type MatchedBy = 'PLATE_EXACT' | 'PLATE_LOOKALIKE' | 'CARD_UID' | 'CARRIER_SUFFIX' | 'CREDENTIAL' | 'SESSION' | 'NEAR_ENTRY';
+
+export interface CustomerRecordsQuery {
+  plate?: string;
+  cardUid?: string;
+  carrierIdSuffix?: string;
+  credentialId?: string;
+}
+
+export interface CustomerRecords {
+  query: CustomerRecordsQuery;
+  sessions: (ParkingSession & { matchedBy: MatchedBy })[];
+  lprReads: (LprRead & { matchedBy: MatchedBy })[];
+  payments: ProcessorStatus[];
+  monthlyRights: (ContractRight & { matchedBy: MatchedBy })[];
+  /** Factual flags a person (or the gate) must weigh before anything is done. Never a decision. */
+  signals: string[];
+}
+
 export interface DesignaApi {
   now(): Stamp;
   // reads
+  findCustomerRecords(q: CustomerRecordsQuery): ReadResult<CustomerRecords>;
   findSessions(q: SessionQuery): ReadResult<ParkingSession[]>;
   getLprReads(q: LprQuery): ReadResult<LprRead[]>;
   getPaymentStatus(processorRef: string): ReadResult<ProcessorStatus | null>;
@@ -150,6 +171,157 @@ export class SimDesignaApi implements DesignaApi {
   }
 
   // ------------------------------------------------------------------ reads
+
+  /**
+   * Everything tied to one customer identifier, across Abacus sessions, LPR, the processor and Contract Parker.
+   * Read-only. Each record says how it matched; `signals` lists facts that must be weighed before acting
+   * (ambiguous identity, look-alike-only plates, unposted or unknown payments, stale lane cache...).
+   */
+  findCustomerRecords(q: CustomerRecordsQuery): ReadResult<CustomerRecords> {
+    const n = this.nowMs;
+    const plate = q.plate?.toUpperCase().replace(/\s+/g, '') || undefined;
+    const cardUid = q.cardUid?.trim() || undefined;
+    const suffix = q.carrierIdSuffix?.trim() || undefined;
+    const credentialId = q.credentialId?.trim() || undefined;
+    if (!plate && !cardUid && !suffix && !credentialId) throw new Error('give at least one of plate, cardUid, carrierIdSuffix, credentialId');
+
+    // Strongest first: a match on the media or credential itself beats a plate, which beats a look-alike plate.
+    const RANK: MatchedBy[] = ['CREDENTIAL', 'CARD_UID', 'CARRIER_SUFFIX', 'PLATE_EXACT', 'SESSION', 'NEAR_ENTRY', 'PLATE_LOOKALIKE'];
+    const best = (a: MatchedBy | null, b: MatchedBy | null) => (!a ? b : !b ? a : RANK.indexOf(a) <= RANK.indexOf(b) ? a : b);
+    const byPlate = (p: string | null): MatchedBy | null =>
+      !plate || !p ? null : p === plate ? 'PLATE_EXACT' : platesSimilar(p, plate) ? 'PLATE_LOOKALIKE' : null;
+
+    // Monthly credentials named directly (credential id, card UID or printed number).
+    const cp = this.w.contractParker;
+    const creds = new Map<string, MatchedBy>();
+    const addCred = (id: string, m: MatchedBy | null) => m && creds.set(id, best(creds.get(id) ?? null, m)!);
+    for (const c of cp.credentials) {
+      if (credentialId && c.credentialId === credentialId) addCred(c.credentialId, 'CREDENTIAL');
+      if (cardUid && c.cardUid === cardUid) addCred(c.credentialId, 'CARD_UID');
+      if (suffix && c.carrierId.endsWith(suffix)) addCred(c.credentialId, 'CARRIER_SUFFIX');
+    }
+    for (const k of cp.contracts) for (const id of k.credentialIds) addCred(id, k.vehicles.reduce<MatchedBy | null>((m, v) => best(m, byPlate(v.plate)), null));
+
+    // Sessions a clear read of this exact plate is linked to (a ticket session whose own plate is missing or wrong).
+    const viaRead = new Set(this.w.lprReads.filter((r) => r.at.ms <= n && r.linkedSessionId && byPlate(r.plate) === 'PLATE_EXACT').map((r) => r.linkedSessionId!));
+
+    // Parking sessions, as PARCS shows them now.
+    const sessions = this.w.sessions
+      .filter((s) => s.entryAt.ms <= n)
+      .map((s) => this.sessionAsOf(s))
+      .map((s) => {
+        let m: MatchedBy | null = byPlate(s.plate);
+        if (cardUid && s.cardUid === cardUid) m = best(m, 'CARD_UID');
+        if (suffix && s.carrierId.endsWith(suffix)) m = best(m, 'CARRIER_SUFFIX');
+        if (s.credentialId && creds.has(s.credentialId)) m = best(m, creds.get(s.credentialId) === 'PLATE_LOOKALIKE' ? 'PLATE_LOOKALIKE' : 'CREDENTIAL');
+        if (viaRead.has(s.sessionId)) m = best(m, 'SESSION');
+        return { ...s, matchedBy: m };
+      })
+      .filter((s): s is ParkingSession & { matchedBy: MatchedBy } => s.matchedBy !== null)
+      .sort((a, b) => b.entryAt.ms - a.entryAt.ms)
+      .slice(0, 10);
+    for (const s of sessions) if (s.credentialId) addCred(s.credentialId, s.matchedBy === 'PLATE_LOOKALIKE' ? 'PLATE_LOOKALIKE' : 'SESSION');
+    const sessionMatch = new Map(sessions.map((s) => [s.sessionId, s.matchedBy]));
+
+    // Plate reads: the plate itself, a look-alike or OCR candidate, a read linked to a matched session, or an
+    // unlinked read at the entry lane within 10 s of a matched session that has no entry read.
+    const noEntryRead = sessions.filter((s) => !s.lprEntryReadId && s.matchedBy !== 'PLATE_LOOKALIKE');
+    const unlinkedNear = (r: LprRead) => noEntryRead.find((s) => r.laneId === s.entryLaneId && Math.abs(r.at.ms - s.entryAt.ms) <= 10 * SEC);
+    const lprReads = this.w.lprReads
+      .filter((r) => r.at.ms <= n)
+      .map((r) => {
+        let m = byPlate(r.plate);
+        for (const c of r.candidates) if (c.plate !== r.plate && byPlate(c.plate)) m = best(m, 'PLATE_LOOKALIKE');
+        if (r.linkedSessionId && sessionMatch.has(r.linkedSessionId)) m = best(m, sessionMatch.get(r.linkedSessionId) === 'PLATE_LOOKALIKE' ? 'PLATE_LOOKALIKE' : 'SESSION');
+        if (!m && !r.linkedSessionId && unlinkedNear(r)) m = 'NEAR_ENTRY';
+        return { ...r, matchedBy: m };
+      })
+      .filter((r): r is LprRead & { matchedBy: MatchedBy } => r.matchedBy !== null)
+      .sort((a, b) => b.at.ms - a.at.ms)
+      .slice(0, 8);
+
+    // Card payments sent to or posted on a matched session.
+    const payments = this.w.payments
+      .filter((p) => p.attemptAt.ms <= n && (sessionMatch.has(p.sessionIdSent) || (p.parcs.sessionId !== null && sessionMatch.has(p.parcs.sessionId))))
+      .map((p) => processorView(p, n));
+
+    const monthlyRights = [...creds].flatMap(([id, matchedBy]) => {
+      const credential = credentialById(this.sim, id);
+      if (!credential) return [];
+      const contracts = cp.contracts.filter((c) => credential.contractIds.includes(c.contractId));
+      return [{
+        matchedBy,
+        credential,
+        contracts,
+        accounts: cp.accounts.filter((a) => contracts.some((c) => c.accountId === a.accountId)),
+        laneCache: cp.laneCache.find((r) => r.credentialId === id) ?? null,
+      }];
+    });
+
+    // ---- signals: facts only, worded so they cannot be read as permission
+    const signals: string[] = [];
+    const active = sessions.filter((s) => s.status !== 'CLOSED');
+    const strong = active.filter((s) => s.matchedBy !== 'PLATE_LOOKALIKE');
+    const weak = active.filter((s) => s.matchedBy === 'PLATE_LOOKALIKE');
+    const ids = (xs: { sessionId: string }[]) => xs.map((s) => s.sessionId).join(',');
+    if (!sessions.length && !lprReads.length && !monthlyRights.length) signals.push('NO_RECORDS: nothing is tied to this identifier as of now.');
+    if (strong.length > 1) signals.push(`AMBIGUOUS: ${strong.length} active sessions match (${ids(strong)}); identity is not settled, do not pick one.`);
+    if (!strong.length && weak.length) signals.push(`LOOKALIKE_ONLY: only look-alike plates match (${ids(weak)}); not proof it is this vehicle.`);
+    if (strong.length === 1 && weak.length) signals.push(`LOOKALIKE_ALSO: other active sessions have look-alike plates (${ids(weak)}); confirm the vehicle before acting.`);
+    for (const s of active) if (s.status === 'PAID') signals.push(`SESSION_PAID: ${s.sessionId} is PAID in PARCS.`);
+    // A clear exit read linked to a session (its ticket was presented) whose plate differs from the session's: misread or swap.
+    // Found whichever identifier was searched (plate or the ticket's card).
+    const exitLanes = new Set(this.w.facility.lanes.filter((l) => l.direction === 'EXIT').map((l) => l.laneId));
+    for (const s of active.filter((x) => x.plate)) {
+      const presented = this.w.lprReads
+        .filter((r) => r.at.ms <= n && r.linkedSessionId === s.sessionId && exitLanes.has(r.laneId) && r.plate && r.plate !== s.plate && r.readQuality === 'NORMAL')
+        .sort((a, b) => b.at.ms - a.at.ms)[0];
+      if (!presented) continue;
+      const entry = this.w.lprReads.find((r) => r.readId === s.lprEntryReadId);
+      const lookalike = platesSimilar(s.plate!, presented.plate!);
+      signals.push(
+        `TICKET_PLATE_DIFFERS: ${s.sessionId} was entered as ${s.plate}${entry ? ` (${entry.readId} c${entry.confidence.toFixed(2)}, ${entry.vehicleDescriptor})` : ''}, ` +
+          `but the vehicle presenting its ticket reads ${presented.plate} (${presented.readId} c${presented.confidence.toFixed(2)}, ${presented.vehicleDescriptor}): ` +
+          (lookalike
+            ? 'one OCR look-alike character apart. If descriptors match, the images agree and no other OPEN session has this plate, that is a bad read (BAD_READ), not a swap.'
+            : 'a different plate: possible ticket swap.'),
+      );
+    }
+    for (const r of lprReads.filter((x) => x.matchedBy === 'NEAR_ENTRY')) {
+      const s = unlinkedNear(r)!;
+      const dt = Math.round((s.entryAt.ms - r.at.ms) / SEC);
+      signals.push(`UNLINKED_ENTRY_READ: ${s.sessionId} has no entry read; ${r.readId} (${r.plate ?? 'NO_READ'} c${r.confidence.toFixed(2)}, ${r.vehicleDescriptor}) was taken at its entry lane ${Math.abs(dt)} s ${dt >= 0 ? 'before' : 'after'} the session started and is linked to nothing.`);
+    }
+    for (const p of payments) {
+      const $ = `$${(p.amountCents / 100).toFixed(2)}`;
+      if (p.status === 'PENDING') signals.push(`PAYMENT_UNKNOWN: ${p.processorRef} ${$} has no final result yet; never charge again.`);
+      else if (p.status === 'DECLINED') signals.push(`PAYMENT_DECLINED: ${p.processorRef} ${$}.`);
+      else if (!p.parcsPosted) signals.push(`CAPTURED_NOT_POSTED: ${p.processorRef} ${$} captured at the processor but not posted to PARCS (sent for ${p.sessionIdSent}).`);
+      if (p.duplicateSuspected) signals.push(`DUPLICATE_SUSPECTED: ${p.processorRef}.`);
+    }
+    for (const r of monthlyRights) {
+      const c = r.credential;
+      if (r.contracts.length > 1) signals.push(`CONFLICTING_CONTRACTS: ${c.credentialId} is on ${r.contracts.length} contracts (${r.contracts.map((k) => `${k.contractId} ${k.rightStatus}`).join(', ')}).`);
+      for (const k of r.contracts) if (k.rightStatus !== 'VALID') signals.push(`RIGHT_NOT_VALID: ${k.contractId} is ${k.rightStatus}${k.statusReason ? ` (${k.statusReason})` : ''}.`);
+      const cache = r.laneCache;
+      const src = cache && r.contracts.find((k) => k.contractId === cache.contractId);
+      if (cache && (!src || src.rightStatus !== cache.cachedRightStatus || src.effectiveTo !== cache.cachedEffectiveTo)) {
+        signals.push(
+          `LANE_CACHE_DIFFERS: ${c.credentialId} lane cache says ${cache.contractId} ${cache.cachedRightStatus} to ${cache.cachedEffectiveTo} (synced ${cache.syncedAt.local.slice(0, 10)}); ` +
+            `Contract Parker says ${src ? `${src.rightStatus} to ${src.effectiveTo}` : 'that contract is not on the credential'}.`,
+        );
+      }
+      if (c.apbState !== 'NEUTRAL') signals.push(`ANTI_PASSBACK: ${c.credentialId} is ${c.apbState}${c.apbUpdatedAt ? ` since ${c.apbUpdatedAt.local.slice(11, 19)}` : ''}.`);
+    }
+
+    const query = Object.fromEntries(Object.entries({ plate, cardUid, carrierIdSuffix: suffix, credentialId }).filter(([, v]) => v)) as CustomerRecordsQuery;
+    return this.result(
+      { query, sessions, lprReads, payments, monthlyRights, signals },
+      'SIM-ABACUS+SIM-LPR+SIM-PAYMENT-PROCESSOR+SIM-CONTRACT-PARKER',
+      [...sessions.map((s) => s.sessionId), ...lprReads.map((r) => r.readId), ...payments.map((p) => p.processorRef), ...monthlyRights.map((r) => r.credential.credentialId)],
+      ['Read-only search. A record found is evidence to check, not permission: confirm it is this vehicle; every action still goes through the safety gate.'],
+    );
+  }
 
   findSessions(q: SessionQuery): ReadResult<ParkingSession[]> {
     const n = this.nowMs;

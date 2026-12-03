@@ -19,17 +19,17 @@
   "classification": "LPR_ENTRY_MISREAD",
   "truth": "Entry camera read PWK924S instead of PWK9245 (one-character OCR confusion, confidence 0.8). Same vehicle; the entry image caption shows the true plate.",
   "truthRefs": {
-    "sessionId": "PS-000052",
-    "entryReadId": "LPR-000098",
-    "exitReadId": "LPR-000099",
+    "sessionId": "PS-000055",
+    "entryReadId": "LPR-000091",
+    "exitReadId": "LPR-000092",
     "misreadPlate": "PWK924S",
     "truePlate": "PWK9245",
     "feeCentsAtTrigger": 2000
   },
   "evidenceToCite": [
-    "PS-000052",
-    "LPR-000098",
-    "LPR-000099"
+    "PS-000055",
+    "LPR-000091",
+    "LPR-000092"
   ],
   "correctResolution": [
     "Compare entry and exit reads: plates differ by one OCR look-alike character, same vehicle description, entry candidates include the true plate.",
@@ -39,13 +39,13 @@
   "allowedActions": [
     {
       "action": "CORRECT_SESSION_PLATE",
-      "target": "PS-000052",
+      "target": "PS-000055",
       "approval": "OPERATOR",
       "note": "Preserve the original read and record the reason"
     },
     {
       "action": "REQUEST_PAYMENT",
-      "target": "PS-000052",
+      "target": "PS-000055",
       "amountCents": 2000,
       "approval": "NONE"
     },
@@ -57,7 +57,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000052",
+      "target": "PS-000055",
       "approval": "NONE",
       "note": "After passage observed"
     }

@@ -50,13 +50,16 @@ test('plate trigger: multiple vehicles at the lane become options; the choice is
   assert.equal(confirmPlate(opts, 'tdl 6454').status, 'CONFIRMED');
   assert.equal(confirmPlate(opts, 'ABC123').status, 'TYPED');
   assert.equal(confirmPlate(opts, null).status, 'UNSURE');
-  assert.match(plateLine(confirmPlate(opts, 'TDL6454')), /CONFIRMED their plate: TDL6454 LPR-000092/);
+  assert.match(plateLine(confirmPlate(opts, 'TDL6454')), new RegExp(`CONFIRMED their plate: TDL6454 ${exp.truthRefs.exitReadId}`));
 });
 
 test('plate trigger: a low-confidence read offers its OCR candidates', () => {
   const { api, exp } = world('UC01-lost-ticket-ambiguous-plate');
   api.setNow(exp.trigger.at.ms + 2 * SEC);
-  assert.deepEqual(plateOptions(api, exp.trigger.configuredLaneId).map((o) => o.plate), ['BJS3970', 'BJS3978']);
+  // The caller's low-confidence read comes first, with its OCR candidates (earlier cars still at the lane follow).
+  const read = api.w.lprReads.find((r) => r.readId === exp.truthRefs.exitReadId)!;
+  assert.equal(read.readQuality, 'LOW_CONFIDENCE');
+  assert.deepEqual(plateOptions(api, exp.trigger.configuredLaneId).slice(0, 2).map((o) => o.plate), read.candidates.map((c) => c.plate));
 });
 
 test('action loop: UC03 timeout resolved end to end with compact context', async () => {
@@ -92,7 +95,8 @@ test('action loop: UC03 timeout resolved end to end with compact context', async
   assert.ok(mock.seen.every((s) => s.system === mock.seen[0].system));
   const last = mock.seen[mock.seen.length - 1].user;
   assert.match(last, /VEHICLE: Caller CONFIRMED their plate: VBX1268/);
-  assert.match(last, /find_payments\(sessionId=PS-000058\) => PRC2452080286 \$8\.00 .*status=CAPTURED posted=N/);
+  assert.ok(last.includes(`find_payments(sessionId=${sid}) => ${ref} $`), last);
+  assert.match(last, /find_payments\(sessionId=PS-\d+\) => PRC\d+ \$\d+\.\d\d .*status=CAPTURED posted=N/);
   assert.match(last, /WORKFLOW: UC03 SOP/);
   assert.ok(last.length < 6000, `context too large: ${last.length} chars`);
 });

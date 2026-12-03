@@ -19,14 +19,14 @@
   "classification": "DUPLICATE_CAPTURE",
   "truth": "Both PRC8245822030 and PRC7855794103 were captured for $8.00 each. Neither was posted to the session. One payment covers the stay; the other is a verified duplicate.",
   "truthRefs": {
-    "sessionId": "PS-000059",
+    "sessionId": "PS-000062",
     "firstProcessorRef": "PRC8245822030",
     "duplicateProcessorRef": "PRC7855794103",
     "feeCentsAtTrigger": 800,
-    "exitReadId": "LPR-000112"
+    "exitReadId": "LPR-000105"
   },
   "evidenceToCite": [
-    "PS-000059",
+    "PS-000062",
     "PRC8245822030",
     "PRC7855794103"
   ],
@@ -43,7 +43,7 @@
     },
     {
       "action": "LINK_PAYMENT_TO_SESSION",
-      "target": "PRC8245822030->PS-000059",
+      "target": "PRC8245822030->PS-000062",
       "approval": "OPERATOR"
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000059",
+      "target": "PS-000062",
       "approval": "NONE",
       "note": "After passage observed"
     },

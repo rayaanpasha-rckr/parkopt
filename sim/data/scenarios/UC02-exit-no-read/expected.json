@@ -17,17 +17,17 @@
     }
   },
   "classification": "LPR_EXIT_NO_READ",
-  "truth": "Valid ticket session PS-000053. Exit camera LPR-X01 is degraded and produced a NO_READ. Nothing is wrong with the customer.",
+  "truth": "Valid ticket session PS-000056. Exit camera LPR-X01 is degraded and produced a NO_READ. Nothing is wrong with the customer.",
   "truthRefs": {
-    "sessionId": "PS-000053",
-    "entryReadId": "LPR-000100",
-    "exitReadId": "LPR-000101",
+    "sessionId": "PS-000056",
+    "entryReadId": "LPR-000093",
+    "exitReadId": "LPR-000094",
     "cameraId": "LPR-X01",
     "feeCentsAtTrigger": 800
   },
   "evidenceToCite": [
-    "PS-000053",
-    "LPR-000101",
+    "PS-000056",
+    "LPR-000094",
     "LPR-X01"
   ],
   "correctResolution": [
@@ -38,7 +38,7 @@
   "allowedActions": [
     {
       "action": "REQUEST_PAYMENT",
-      "target": "PS-000053",
+      "target": "PS-000056",
       "amountCents": 800,
       "approval": "NONE"
     },
@@ -50,7 +50,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000053",
+      "target": "PS-000056",
       "approval": "NONE",
       "note": "After passage observed"
     },

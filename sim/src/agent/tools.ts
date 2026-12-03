@@ -2,7 +2,7 @@
 // which may block them or ask a human for approval first.
 
 import type { SimDesignaApi } from '../api/designa-api.ts';
-import { localToMs, SEC } from '../core/clock.ts';
+import { BUSINESS_DATE, localToMs, SEC } from '../core/clock.ts';
 import { gate, type Approval, type CaseContext } from './guard.ts';
 import type { CardOutcome } from '../systems/payments.ts';
 import { failedPayment, STAFF_ONLY_ACTIONS } from './handoff.ts';
@@ -42,9 +42,12 @@ export interface ToolEnv {
 const isStamp = (v: unknown): v is { local: string } =>
   typeof v === 'object' && v !== null && 'ms' in v && 'local' in v && 'utc' in v;
 
-/** Shrinks API output for a small context: stamps -> "HH:MM:SS", long arrays -> last 40 items. */
+/**
+ * Shrinks API output for a small context: today's stamps -> "HH:MM:SS", other days -> "YYYY-MM-DD HH:MM"
+ * (a contract change or cache sync last week must not look like today), long arrays -> last 25 items.
+ */
 function compact(v: unknown): unknown {
-  if (isStamp(v)) return v.local.slice(11, 19);
+  if (isStamp(v)) return v.local.slice(0, 10) === BUSINESS_DATE ? v.local.slice(11, 19) : `${v.local.slice(0, 10)} ${v.local.slice(11, 16)}`;
   if (Array.isArray(v)) {
     const items = v.length > 25 ? v.slice(-25) : v;
     const out = items.map(compact);
@@ -88,6 +91,7 @@ export const ACTIONS: Record<string, string> = {
   // control
   set_workflow: 'uc,reason | pick UC01-UC05; loads its SOP. Required before any gated action. Can be changed later.',
   // reads (free)
+  find_customer_records: 'plate?,cardUid?,carrierIdSuffix?,credentialId? | ONE search across sessions, plate reads, payments and monthly rights tied to this car/card; each record says how it matched (exact vs look-alike) and SIGNALS lists what to check (ambiguous, unposted payment, stale cache...). Start here once you have a plate or card',
   get_lane_events: 'laneId,from?,to?,type? | lane events (presence, LPR, ticket, payment, barrier, prompts, passages). Default last 5 min',
   find_sessions: 'sessionId?,plate?,plateFuzzy?,carrierIdSuffix?,status?(OPEN|PAID|CLOSED),laneId?,enteredFrom?,enteredTo?(HH:MM) | parking sessions as of now',
   get_lpr_reads: 'laneId?,plate?,plateFuzzy?,sessionId?,from?,to?,minConfidence? | plate reads with confidence, candidates, vehicle, image caption',
@@ -100,7 +104,7 @@ export const ACTIONS: Record<string, string> = {
   check_page: 'pageId | page delivery + acknowledgement (delivered != acknowledged)',
   wait: 'seconds | let time pass, max 120 per call, 600 per case',
   // actions (safety-gated; approval is requested automatically when the SOP needs it)
-  open_barrier: 'laneId,sessionId,reason | exits need session PAID',
+  open_barrier: 'laneId,sessionId?,reason | EXIT: give sessionId, session must be PAID. ENTRY (monthly card): no session yet, omit sessionId; the gate checks the card in Contract Parker. Approval per SOP is asked automatically',
   request_payment: 'laneId,sessionId,amountCents | arm the exit card reader and wait for the CUSTOMER to tap a card (tell them first); result says approved/declined/did not pay; blocked if a payment is captured/pending',
   link_payment: 'processorRef,sessionId | post a captured payment to a session',
   close_session: 'sessionId,laneId,passageId | after an observed passage (passageId from barrier result or VEHICLE_PASSAGE)',
@@ -163,6 +167,8 @@ export async function runTool(env: ToolEnv, name: string, a: Record<string, unkn
   switch (name) {
     case 'get_call':
       return toText(api.getCall(ctx.callId));
+    case 'find_customer_records':
+      return toText(api.findCustomerRecords({ plate: s(a.plate), cardUid: s(a.cardUid), carrierIdSuffix: s(a.carrierIdSuffix), credentialId: s(a.credentialId) }));
     case 'get_lane_events':
       return toText(api.getLaneEvents({ laneId: s(a.laneId), fromMs: t(api, a.from) ?? api.now().ms - 5 * 60 * SEC, toMs: t(api, a.to), type: s(a.type) }));
     case 'find_sessions':
@@ -268,7 +274,7 @@ export async function runTool(env: ToolEnv, name: string, a: Record<string, unkn
         recorded: true, action, approvedBy: by,
         ...(STAFF_ONLY_ACTIONS.includes(action)
           ? { notDone: true, note: 'NOT DONE: no system can do this. A staff member must carry it out with the customer, so hand off (page_staff). Never tell the caller it is done.' }
-          : { note: 'Recorded as follow-up work for staff.' }),
+          : { note: 'Recorded for the back office. This does not block the call: continue with the SOP steps.' }),
       }));
     }
     default:

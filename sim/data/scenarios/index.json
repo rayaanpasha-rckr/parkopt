@@ -196,5 +196,14 @@
     "laneId": "HOU-LAB-EXIT-01",
     "stationId": "ICM-X01",
     "callId": "CALL-000022"
+  },
+  {
+    "scenarioId": "UC01-lost-ticket-already-paid",
+    "useCase": "UC01",
+    "title": "Paid at the exit, backed up, machine kept the ticket",
+    "triggerAt": "2026-11-23T18:28:05-06:00",
+    "laneId": "HOU-LAB-EXIT-01",
+    "stationId": "ICM-X01",
+    "callId": "CALL-000023"
   }
 ]

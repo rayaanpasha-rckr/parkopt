@@ -43,7 +43,7 @@
       "approval": {
         "assisted": "MANAGER"
       },
-      "precondition": "MISSED_MOVEMENT with exit evidence; reason required"
+      "precondition": "MISSED_MOVEMENT with exit evidence; reason required. Request it directly: the gate asks the manager (that is the escalation)."
     },
     {
       "action": "CREATE_ACCOUNT_TEAM_FOLLOWUP",
@@ -55,10 +55,10 @@
   "escalateWhen": [
     "Right is EXPIRED or SUSPENDED and the customer needs to get in (a transient ticket is issued by staff)",
     "SUSPENDED and customer disputes billing",
-    "MISSED_MOVEMENT",
     "CONFLICT",
     "Contract Parker unavailable or stale",
-    "Caller asks for a person"
+    "Caller asks for a person",
+    "MISSED_MOVEMENT and the manager refuses the anti-passback reset"
   ],
   "accountTeamHours": "08:00-17:00 local; outside hours route to manager and create a follow-up",
   "timeBudgetSec": 180,

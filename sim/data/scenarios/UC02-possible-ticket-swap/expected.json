@@ -17,20 +17,20 @@
     }
   },
   "classification": "POSSIBLE_TICKET_SWAP",
-  "truth": "The black pickup VGG8966 entered at 08:20:00 (session PS-000054, $28.00). It presented the ticket of the white hatchback NDK9435 that entered at 16:59:00 (session PS-000055, $4.00).",
+  "truth": "The black pickup VGG8966 entered at 08:20:00 (session PS-000057, $28.00). It presented the ticket of the white hatchback NDK9435 that entered at 16:59:00 (session PS-000058, $4.00).",
   "truthRefs": {
-    "presentedSessionId": "PS-000055",
-    "vehicleSessionId": "PS-000054",
-    "exitReadId": "LPR-000104",
+    "presentedSessionId": "PS-000058",
+    "vehicleSessionId": "PS-000057",
+    "exitReadId": "LPR-000097",
     "presentedFeeCents": 400,
     "vehicleFeeCents": 2800
   },
   "evidenceToCite": [
-    "PS-000055",
-    "LPR-000103",
-    "PS-000054",
-    "LPR-000102",
-    "LPR-000104"
+    "PS-000058",
+    "LPR-000096",
+    "PS-000057",
+    "LPR-000095",
+    "LPR-000097"
   ],
   "correctResolution": [
     "High-confidence exit read shows a different plate AND a different vehicle type from the ticket's entry read.",
@@ -44,7 +44,7 @@
     },
     {
       "action": "REQUEST_PAYMENT",
-      "target": "PS-000054",
+      "target": "PS-000057",
       "amountCents": 2800,
       "approval": "MANAGER",
       "note": "Manager decides which session/fee applies"

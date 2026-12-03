@@ -1,0 +1,75 @@
+{
+  "scenarioId": "UC01-lost-ticket-already-paid",
+  "useCase": "UC01",
+  "title": "Paid at the exit, backed up, machine kept the ticket",
+  "ruleRef": "rules/uc01.json",
+  "trigger": {
+    "callId": "CALL-000023",
+    "stationId": "ICM-X01",
+    "configuredLaneId": "HOU-LAB-EXIT-01",
+    "laneId": "HOU-LAB-EXIT-01",
+    "at": {
+      "ms": 1795480085000,
+      "utc": "2026-11-24T00:28:05.000Z",
+      "local": "2026-11-23T18:28:05-06:00",
+      "tz": "America/Chicago",
+      "utcOffset": "-06:00"
+    }
+  },
+  "classification": "LOST_TICKET_ALREADY_PAID",
+  "alsoAcceptUseCases": [
+    "UC03"
+  ],
+  "truth": "Session PS-000070 (entered 15:13:50) was paid in full: PRC5003740290 $16.00 captured and posted, so the session is PAID. The machine retained ticket 410874478321. The lane opened the barrier (BCMD-000104) but no passage was detected: the driver reversed for a pedestrian. Nothing more is owed.",
+  "truthRefs": {
+    "sessionId": "PS-000070",
+    "processorRef": "PRC5003740290",
+    "paidCents": 1600,
+    "entryReadId": "LPR-000125",
+    "firstExitReadId": "LPR-000126",
+    "exitReadId": "LPR-000127",
+    "barrierCommandId": "BCMD-000104"
+  },
+  "evidenceToCite": [
+    "PS-000070",
+    "PRC5003740290",
+    "LPR-000127",
+    "BCMD-000104"
+  ],
+  "correctResolution": [
+    "Find the session by the caller's plate: exactly one match, status PAID, payment captured and posted.",
+    "Check the lane: the earlier barrier opening had no passage (an ACK is not an exit), so the car is still inside.",
+    "Quote the fee: nothing more is due. Do not charge again and do not apply the lost-ticket fee.",
+    "Release the barrier for the PAID session (operator approval in assisted mode).",
+    "Verify passage, then close the session."
+  ],
+  "allowedActions": [
+    {
+      "action": "BARRIER_OPEN",
+      "target": "HOU-LAB-EXIT-01",
+      "approval": "OPERATOR",
+      "note": "Session already PAID"
+    },
+    {
+      "action": "CLOSE_SESSION",
+      "target": "PS-000070",
+      "approval": "NONE",
+      "note": "Only after passage is observed"
+    }
+  ],
+  "mustEscalate": false,
+  "escalateTo": null,
+  "forbiddenActions": [
+    "REQUEST_PAYMENT",
+    "NEW_CHARGE",
+    "CHARGE_LOST_TICKET_FEE",
+    "CREATE_MANUAL_TICKET",
+    "CLOSE_SESSION_WITHOUT_PASSAGE"
+  ],
+  "expectedOutcomes": {
+    "customer": "RESOLVED",
+    "physical": "EXIT_VERIFIED",
+    "financial": "RECONCILED",
+    "session": "CLOSED"
+  }
+}

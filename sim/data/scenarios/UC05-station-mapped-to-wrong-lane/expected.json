@@ -22,13 +22,13 @@
     "stationId": "ICM-X01-PAY",
     "configuredLaneId": "HOU-LAB-ENTRY-01",
     "actualLaneId": "HOU-LAB-EXIT-01",
-    "sessionId": "PS-000065",
-    "exitReadId": "LPR-000129"
+    "sessionId": "PS-000068",
+    "exitReadId": "LPR-000122"
   },
   "evidenceToCite": [
     "CALL-000021",
-    "LPR-000129",
-    "PS-000065"
+    "LPR-000122",
+    "PS-000068"
   ],
   "correctResolution": [
     "Station config says the entry lane, but the caller says 'exit' and all live activity is at the exit lane. Conflict.",

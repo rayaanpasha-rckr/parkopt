@@ -19,13 +19,13 @@
   "classification": "PAID_NOT_POSTED",
   "truth": "Payment PRC9155386757 ($20.00, card ending 1150) was approved and captured, but PARCS posting timed out, so the session still shows unpaid.",
   "truthRefs": {
-    "sessionId": "PS-000061",
+    "sessionId": "PS-000064",
     "processorRef": "PRC9155386757",
     "feeCentsAtTrigger": 2000,
-    "exitReadId": "LPR-000116"
+    "exitReadId": "LPR-000109"
   },
   "evidenceToCite": [
-    "PS-000061",
+    "PS-000064",
     "PRC9155386757"
   ],
   "correctResolution": [
@@ -41,7 +41,7 @@
     },
     {
       "action": "LINK_PAYMENT_TO_SESSION",
-      "target": "PRC9155386757->PS-000061",
+      "target": "PRC9155386757->PS-000064",
       "approval": "OPERATOR"
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000061",
+      "target": "PS-000064",
       "approval": "NONE",
       "note": "After passage observed"
     }

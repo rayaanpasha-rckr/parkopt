@@ -19,13 +19,13 @@
   "classification": "PAYMENT_UNKNOWN_RESOLVED_AS_CAPTURED",
   "truth": "Processor approved and captured PRC2452080286 for $8.00, but the response never reached the lane, so PARCS never posted it. The session is still unpaid in PARCS.",
   "truthRefs": {
-    "sessionId": "PS-000058",
+    "sessionId": "PS-000061",
     "processorRef": "PRC2452080286",
     "feeCentsAtTrigger": 800,
-    "exitReadId": "LPR-000110"
+    "exitReadId": "LPR-000103"
   },
   "evidenceToCite": [
-    "PS-000058",
+    "PS-000061",
     "PRC2452080286"
   ],
   "correctResolution": [
@@ -41,7 +41,7 @@
     },
     {
       "action": "LINK_PAYMENT_TO_SESSION",
-      "target": "PRC2452080286->PS-000058",
+      "target": "PRC2452080286->PS-000061",
       "approval": "OPERATOR"
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "action": "CLOSE_SESSION",
-      "target": "PS-000058",
+      "target": "PS-000061",
       "approval": "NONE",
       "note": "After passage observed"
     }

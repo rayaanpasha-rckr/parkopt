@@ -42,6 +42,8 @@ export interface ScenarioBuild {
   callId: string;
   laneId: string; // the lane where the customer physically is
   classification: string;
+  /** Other workflows whose rules lead to the same correct handling (the situation genuinely straddles them). */
+  alsoAcceptUseCases?: UseCase[];
   truth: string;
   truthRefs: Record<string, unknown>;
   evidenceToCite: string[];

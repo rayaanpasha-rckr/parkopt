@@ -17,24 +17,24 @@
     }
   },
   "classification": "ANTIPASSBACK_MISSED_EXIT_READ",
-  "truth": "Monthly CRD-000016 entered at 07:48 (session PS-000062). At 12:10:15 the car left behind transient session PS-000063 on one barrier cycle (two passages, one command); no credential was presented, so anti-passback still says IN.",
+  "truth": "Monthly CRD-000016 entered at 07:48 (session PS-000065). At 12:10:15 the car left behind transient session PS-000066 on one barrier cycle (two passages, one command); no credential was presented, so anti-passback still says IN.",
   "truthRefs": {
     "credentialId": "CRD-000016",
-    "morningSessionId": "PS-000062",
-    "tailgateExitReadId": "LPR-000123",
-    "barrierCommandId": "BCMD-000106",
+    "morningSessionId": "PS-000065",
+    "tailgateExitReadId": "LPR-000116",
+    "barrierCommandId": "BCMD-000099",
     "passageIds": [
-      "PSG-000106",
-      "PSG-000107"
+      "PSG-000099",
+      "PSG-000100"
     ],
     "laneRefusal": "ANTIPASSBACK_ALREADY_IN"
   },
   "evidenceToCite": [
     "CRD-000016",
-    "LPR-000123",
-    "BCMD-000106",
-    "PSG-000106",
-    "PSG-000107"
+    "LPR-000116",
+    "BCMD-000099",
+    "PSG-000099",
+    "PSG-000100"
   ],
   "correctResolution": [
     "Anti-passback says IN since 07:48. The car's plate was read at the exit at lunch, during one barrier cycle that had two passages.",
