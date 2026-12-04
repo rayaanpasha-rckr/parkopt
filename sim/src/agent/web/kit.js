@@ -49,6 +49,18 @@
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
     logIn: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>',
+    volume: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+    volumeOff: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+    micOff: '<path d="m2 2 20 20M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.7"/><path d="M19 10v1a7 7 0 0 1-.6 2.9M5 10v1a7 7 0 0 0 11.5 5.4M12 18v4"/>',
+    keyboard: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M9 15.5h6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    moreV: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>',
+    micSpark: '<rect x="7" y="3" width="6" height="11" rx="3"/><path d="M17 10v1a7 7 0 0 1-14 0v-1M10 18v3"/><path d="M19 2.5v4M17 4.5h4"/>',
+    wave: '<path d="M2 12h2M6 8v8M10 5v14M14 9v6M18 7v10M22 12h-2"/>',
     dot: '<circle cx="12" cy="12" r="1"/>',
   };
   const icon = (n, s = 16, w = 1.75) =>
@@ -96,44 +108,26 @@
     toastTimer = setTimeout(() => t.classList.remove('on'), 4200);
   }
 
-  // ------------------------------------------------------------ theme + navigation
-  const THEME_KEY = 'po-theme';
-  function applyTheme(t) {
-    document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#131316' : '#ffffff');
-  }
-  (function initTheme() {
-    let t = null;
-    try { t = localStorage.getItem(THEME_KEY); } catch { /* private mode */ }
-    applyTheme(t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  })();
+  // ------------------------------------------------------------ navigation
+  // One look everywhere (the dark "Parky studio" theme in theme.css): no light/dark switch.
+  document.documentElement.dataset.theme = 'dark';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#000000');
+  /** Parky's four-point star, the brand mark. */
+  const spark = (s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spg${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ad9"/><stop offset=".55" stop-color="#e9218f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><path fill="url(#spg${s})" d="M12 1c.6 5.6 3.4 8.4 11 11-7.6 2.6-10.4 5.4-11 11-.6-5.6-3.4-8.4-11-11 7.6-2.6 10.4-5.4 11-11Z"/></svg>`;
 
   /** Renders the shared top bar into #nav. active: 'sim' | 'ops'. */
   function mountNav(active) {
     const el = $('nav');
     el.className = 'nav';
     el.innerHTML = `
-      <a class="brand" href="/" translate="no"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-name">ParkOptimal</span></a>
+      <a class="brand" href="/" translate="no"><span class="brand-mark" aria-hidden="true">${spark(18)}</span><span class="brand-name">ParkOptimal</span></a>
       <nav class="tabs" aria-label="Sections">
         <a class="tab" href="/" ${active === 'sim' ? 'aria-current="page"' : ''}>Simulator</a>
         <a class="tab" href="/console" ${active === 'ops' ? 'aria-current="page"' : ''}>Operations</a>
       </nav>
       <div class="nav-end">
         <span class="model" id="modelStatus"><span class="dot"></span><span class="label">Connecting…</span></span>
-        <button class="btn btn-ghost btn-icon btn-sm" id="themeBtn" type="button"></button>
       </div>`;
-    const paint = () => {
-      const dark = document.documentElement.dataset.theme === 'dark';
-      $('themeBtn').innerHTML = icon(dark ? 'sun' : 'moon', 16);
-      $('themeBtn').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    };
-    $('themeBtn').onclick = () => {
-      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(t);
-      try { localStorage.setItem(THEME_KEY, t); } catch { /* not persisted */ }
-      paint();
-    };
-    paint();
   }
 
   function setModelStatus(info) {
@@ -462,5 +456,5 @@
     return 'This needs a person to sort out.';
   }
 
-  window.PO = { icon, $, esc, money, plate, clock, words, cap, laneName, roleName, parse, plural, api, toast, mountNav, setModelStatus, Timeline, outcome, stepInfo, argsLine, gateBadge };
+  window.PO = { spark, icon, $, esc, money, plate, clock, words, cap, laneName, roleName, parse, plural, api, toast, mountNav, setModelStatus, Timeline, outcome, stepInfo, argsLine, gateBadge };
 })();

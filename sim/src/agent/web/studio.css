@@ -1,0 +1,160 @@
+/* Parky "studio" screens: the chat screen and the voice call. Tokens, buttons and
+   shared components come from theme.css (the same look on every page). */
+
+.studio { position: relative; background: var(--bg); color: var(--ink); isolation: isolate; }
+body.in-session { background: #000; }
+body.in-session #nav { display: none; }
+
+/* ------------------------------------------------ shared pieces */
+.studio .glass-btn.sm { width: 44px; height: 44px; background: rgb(255 255 255 / .08); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1); backdrop-filter: blur(8px); }
+.studio .glass-btn[aria-pressed="true"] { border-color: var(--accent-line); color: var(--accent); }
+
+.studio .mic-btn {
+  position: relative; width: 56px; height: 56px; border-radius: 50%; border: 0; flex: none; display: grid; place-items: center;
+  color: #fff; background: var(--hot);
+  box-shadow: inset 0 2px 6px rgb(255 255 255 / .35), inset 0 -6px 12px rgb(120 0 40 / .35), 0 8px 26px rgb(240 40 140 / .4);
+  transition: transform .12s ease-out, filter .12s;
+}
+.studio .mic-btn:hover { filter: brightness(1.08); }
+.studio .mic-btn:active { transform: scale(.95); }
+.studio .mic-btn:disabled { filter: grayscale(.7) brightness(.7); cursor: not-allowed; }
+
+/* the four-point star in the name pill */
+.studio .spark { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #2a1028, #0f0f12 70%); flex: none; }
+.studio .spark svg { filter: drop-shadow(0 0 6px rgb(255 60 200 / .7)); }
+
+/* ------------------------------------------------ top bar */
+.studio .st-top { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 28px 8px; max-width: 1080px; width: 100%; margin: 0 auto; }
+.studio .st-pill { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 22px 0 10px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 8px 24px rgb(0 0 0 / .5); min-width: 0; }
+.studio .st-pill-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.studio .st-pill-text b { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.studio .st-pill-text small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; display: flex; align-items: center; gap: 6px; }
+.studio .st-pill-text small .spinner { width: 10px; height: 10px; border-width: 1.5px; }
+
+.studio .st-menu { position: absolute; top: 80px; left: 28px; z-index: 30; min-width: 240px; padding: 6px; border-radius: 18px; background: #131315; border: 1px solid var(--glass-line); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; }
+.studio .st-menu button, .studio .st-menu a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 0; background: none; text-align: left; text-decoration: none; color: var(--ink); font-size: 14px; }
+.studio .st-menu button:hover, .studio .st-menu a:hover, .studio .st-menu :focus-visible { background: rgb(255 255 255 / .06); }
+.studio .st-menu .i { color: var(--muted); }
+.studio .st-menu-car { padding: 10px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+
+/* ------------------------------------------------ chat screen */
+.studio .session-body { flex: 1; min-height: 0; display: flex; }
+.studio .convo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.studio .scroll { flex: 1; overflow-y: auto; }
+
+.studio .st-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 24px 8px; transition: padding .3s ease-out; }
+.studio .sphere { width: min(340px, 62vw); aspect-ratio: 1; display: block; transition: width .35s ease-out; }
+.studio .st-hi { margin-top: 18px; font-size: 16px; color: var(--ink-2); }
+.studio .st-ask { margin-top: 8px; font-size: clamp(30px, 4vw, 42px); font-weight: 500; letter-spacing: -.025em; line-height: 1.15; max-width: 14ch; text-wrap: balance; }
+.studio .st-car { margin-top: 14px; font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+.studio .st-car .plate-tag { font-size: 12px; padding: 2px 6px; }
+/* once the conversation is going, the hero steps back */
+.studio .st-hero.compact { padding-top: 0; }
+.studio .st-hero.compact .sphere { width: 96px; }
+.studio .st-hero.compact .st-hi, .studio .st-hero.compact .st-ask, .studio .st-hero.compact .st-car { display: none; }
+
+.studio .thread { max-width: 760px; margin: 0 auto; padding: 16px 24px 24px; gap: 18px; }
+.studio .row.them { padding-right: 6%; }
+.studio .row .bot { background: radial-gradient(circle, #2a1028, #0f0f12 70%); color: transparent; border: 1px solid var(--glass-line); }
+.studio .row .bot svg { display: none; }
+.studio .row .bot::after { content: ''; width: 14px; height: 14px; background: var(--hot); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.studio .row.staff .bot { background: var(--ok-soft); }
+.studio .row.staff .bot::after { background: var(--ok); }
+.studio .row.them .bubble { background: none; box-shadow: none; padding: 2px 0; font-size: 16px; line-height: 1.55; color: var(--ink); border-radius: 0; }
+.studio .row.staff .bubble { border: 0; }
+.studio .me-row .bubble { background: #1c1c1f; color: var(--ink); border: 1px solid var(--glass-line); border-radius: 22px 22px 6px 22px; font-size: 15.5px; }
+.studio .name { font-weight: 500; color: var(--muted); }
+.studio .pill-event { background: rgb(255 255 255 / .05); color: var(--muted); font-weight: 500; }
+.studio .activity, .studio .control, .studio .result { background: #0f0f11; border-color: var(--line); box-shadow: none; }
+.studio .control { border-style: solid; }
+.studio .plate-choice { background: #121214; border-color: var(--line-2); }
+.studio .chip-btn { background: #121214; }
+
+/* suggestions: two offset rows of glass chips, like a carousel */
+.studio .composer-wrap { background: linear-gradient(transparent, #000 28%); padding: 12px 24px max(22px, env(safe-area-inset-bottom)); }
+.studio .composer-inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.studio .quick { display: flex; flex-direction: column; gap: 10px; overflow: visible; padding: 0; margin: 0 -24px; }
+.studio .quick-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 0 24px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+.studio .quick-row::-webkit-scrollbar { display: none; }
+.studio .quick-row + .quick-row { padding-left: 64px; }
+.studio .quick .chip-btn, .studio .s-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px 0 6px; max-width: 360px;
+  border-radius: 999px; border: 1px solid var(--glass-line); background: #121214; color: var(--ink); font-size: 14.5px; font-weight: 400;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color .12s, background-color .12s;
+}
+.studio .s-chip:hover { border-color: rgb(255 255 255 / .22); background: #18181b; }
+.studio .s-chip .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--glass); border: 1px solid var(--glass-line); flex: none; color: var(--ink); }
+.studio .s-chip span:last-child { overflow: hidden; text-overflow: ellipsis; }
+
+/* message bar */
+.studio .st-bar { display: flex; align-items: center; gap: 12px; }
+.studio .composer { flex: 1; min-width: 0; height: 60px; padding: 0 8px; gap: 8px; border-radius: 999px; background: #111113; border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 rgb(255 255 255 / .05); }
+.studio .composer:focus-within { border-color: rgb(255 255 255 / .22); }
+.studio .composer input { font-size: 16px; color: var(--ink); }
+.studio .composer input::placeholder { color: var(--muted); }
+.studio .bar-btn, .studio .bar-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; border: 1px solid var(--glass-line); background: var(--glass); color: var(--ink); transition: border-color .12s, transform .12s; }
+.studio .bar-icon { background: none; border-color: transparent; color: var(--ink-2); }
+.studio .bar-btn:hover, .studio .bar-icon:hover { border-color: rgb(255 255 255 / .2); }
+.studio .bar-btn[aria-pressed="true"] { border-color: rgb(255 255 255 / .24); }
+.studio .bar-btn .i { transition: transform .15s ease-out; }
+.studio .st-bar .mic-btn { width: 60px; height: 60px; }
+.studio .composer-note { color: var(--muted); padding-left: 24px; }
+
+/* case file side panel, dark */
+.studio .casefile-pane { background: #0b0b0d; border-left-color: var(--line); }
+
+/* ------------------------------------------------ voice call screen */
+.studio .call { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #000; overflow: hidden; }
+.studio .call-glow {
+  position: absolute; left: 50%; bottom: -30vh; width: max(1100px, 140vw); height: 72vh; transform: translateX(-50%) scale(calc(1 + var(--lvl, 0) * .06)); transform-origin: 50% 100%;
+  background: radial-gradient(50% 50% at 50% 50%, #fff6f2 0%, #ffb2a8 7%, #ff4b5c 18%, #ee1a5d 30%, rgb(196 16 120 / .85) 44%, rgb(110 12 96 / .45) 60%, rgb(40 4 40 / .15) 72%, transparent 80%);
+  pointer-events: none; z-index: -1; transition: transform .12s linear;
+}
+.studio .waves { width: 100%; height: clamp(180px, 30vh, 300px); display: block; margin-top: 4vh; }
+.studio .call-mid { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 8px 24px; min-height: 0; }
+.studio .call-timer { font: 500 26px/1 var(--font); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.studio .call-status { margin-top: 10px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 18px; }
+.studio .call-status .spinner { width: 11px; height: 11px; border-width: 1.5px; }
+.studio .call-caption { font-size: clamp(19px, 2.2vw, 24px); font-weight: 500; letter-spacing: -.01em; line-height: 1.35; max-width: 30ch; color: var(--ink); text-wrap: balance; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.studio .call-caption.you { color: var(--ink-2); font-style: italic; }
+.studio .call-caption.hint { color: var(--muted); font-size: 17px; font-weight: 400; }
+.studio .call-action { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.studio .call-action:empty { display: none; }
+.studio .call-action .stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.studio .call-action .plates, .studio .call-action .plate-more { justify-content: center; }
+.studio .call-action .control, .studio .call-action .result { background: rgb(12 12 14 / .85); backdrop-filter: blur(10px); text-align: left; }
+
+.studio .call-controls { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 0 max(28px, calc(50% - 300px)) max(36px, env(safe-area-inset-bottom)); }
+.studio .call-controls .glass-btn.sm { color: #fff; }
+.studio .mic-btn.big { width: 76px; height: 76px; }
+/* the halo rings around the call's mic */
+.studio .mic-btn.big::before, .studio .mic-btn.big::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; border: 1px solid rgb(255 255 255 / .32); background: rgb(255 140 180 / .1); }
+.studio .mic-btn.big::before { inset: -18px; transform: scale(calc(1 + var(--lvl, 0) * .18)); transition: transform .1s linear; }
+.studio .mic-btn.big::after { inset: -38px; opacity: .6; transform: scale(calc(1 + var(--lvl, 0) * .3)); transition: transform .1s linear; }
+.studio .mic-btn.big[data-state="speaking"]::before { animation: halo 1.8s ease-out infinite; }
+.studio .mic-btn.big[data-state="speaking"]::after { animation: halo 1.8s ease-out .6s infinite; }
+.studio .mic-btn.big[data-state="thinking"] { animation: breathe 1.8s ease-in-out infinite; }
+.studio .mic-btn.big[data-state="paused"], .studio .mic-btn.big[data-state="off"] { filter: grayscale(.6) brightness(.75); }
+@keyframes halo { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+@keyframes breathe { 50% { transform: scale(.94); filter: brightness(1.15); } }
+
+@media (max-width: 700px) {
+  .studio .st-top { padding: 14px 16px 6px; }
+  .studio .glass-btn { width: 46px; height: 46px; }
+  .studio .st-pill { height: 50px; }
+  .studio .st-menu { left: 16px; top: 70px; }
+  .studio .composer-wrap { padding-left: 14px; padding-right: 14px; }
+  .studio .quick { margin: 0 -14px; }
+  .studio .quick-row { padding: 0 14px; }
+  .studio .thread { padding-left: 16px; padding-right: 16px; }
+  .studio .composer { height: 56px; }
+  .studio .st-bar .mic-btn { width: 56px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio .mic-btn.big::before, .studio .mic-btn.big::after, .studio .mic-btn.big { animation: none !important; }
+}
+
+/* the case file slides over from the right on every screen size */
+.studio .casefile-pane { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); z-index: 40; box-shadow: var(--shadow-pop); transform: translateX(100%); visibility: hidden; transition: transform .2s ease-out, visibility .2s; }
+.studio .casefile-pane.open { transform: none; visibility: visible; }
+.studio .cf-close { display: inline-flex; margin: 16px 16px 0; }

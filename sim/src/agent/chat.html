@@ -3,34 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f6fb">
+<meta name="theme-color" content="#000000">
 <title>ParkOptimal · Parking help</title>
 <link rel="icon" href="/web/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/web/theme.css">
+<link rel="stylesheet" href="/web/studio.css">
 <script src="/web/kit.js"></script>
 <script src="/web/casefile.js"></script>
+<script src="/web/voice.js"></script>
+<script src="/web/studio.js"></script>
 <style>
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .scroll { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
 
-/* ---------------- picker */
-.page { width: 100%; max-width: 980px; margin: 0 auto; padding: 44px 24px 64px; }
-.hello { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
-.hello h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-.hello p { color: var(--muted); max-width: 56ch; margin-top: 10px; font-size: 15.5px; text-wrap: pretty; }
-.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-@media (max-width: 820px) { .groups { grid-template-columns: 1fr; } .page { padding: 28px 16px 48px; } .hello h1 { font-size: 25px; } }
-.group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 10px 10px; box-shadow: var(--soft-shadow); }
-.group-head { display: flex; align-items: center; gap: 12px; padding: 0 10px 4px; }
-.group-ic { width: 36px; height: 36px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
-.group-head h2 { font-size: 16px; font-weight: 800; }
+/* ---------------- picker (same look as the chat screen: sphere, big centered question, glass cards) */
+.page { width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 24px 72px; }
+.hello { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 40px; }
+.hello-sphere { width: 190px; aspect-ratio: 1; display: block; }
+.hello-hi { margin-top: 6px; font-size: 16px; color: var(--ink-2); }
+.hello h1 { margin-top: 8px; font-size: clamp(30px, 4vw, 44px); font-weight: 500; letter-spacing: -.025em; line-height: 1.12; max-width: 16ch; text-wrap: balance; }
+.hello p:not(.hello-hi) { color: var(--muted); max-width: 52ch; margin-top: 12px; font-size: 15.5px; text-wrap: pretty; }
+.hello .btn { margin-top: 24px; }
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 820px) { .groups { grid-template-columns: 1fr; } .page { padding: 16px 16px 48px; } }
+.group { background: #0d0d0f; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 10px 10px; }
+.group-head { display: flex; align-items: center; gap: 12px; padding: 0 10px 6px; }
+.group-ic { width: 42px; height: 42px; border-radius: 50%; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); color: var(--ink); display: grid; place-items: center; flex: none; }
+.group-head h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .group-head p { color: var(--muted); font-size: 13px; }
 .options { list-style: none; margin: 8px 0 0; padding: 0; }
-.option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: 12px; background: none; text-align: left; color: var(--ink); font-size: 14.5px; transition: background-color .12s; }
-.option:hover { background: var(--accent-soft); }
+.option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 14px; background: none; text-align: left; color: var(--ink-2); font-size: 14.5px; transition: background-color .12s, color .12s; }
+.option:hover { background: rgb(255 255 255 / .05); color: var(--ink); }
 .option span { flex: 1; min-width: 0; }
 .option .i { color: var(--faint); transition: transform .12s, color .12s; }
 .option:hover .i { color: var(--accent); transform: translateX(2px); }
@@ -38,17 +44,18 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* lab results strip (from reports/proof-report.md) */
 .proof { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 8px; }
-.proof div { background: var(--surface); padding: 14px 16px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.proof div { background: #0d0d0f; padding: 16px 18px; display: flex; flex-direction: column-reverse; gap: 4px; }
 .proof dt { font-size: 12.5px; color: var(--muted); }
-.proof dd { margin: 0; font: 800 22px/1.15 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.proof-note { font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+.proof dd { margin: 0; font: 500 26px/1.1 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.proof-note { font-size: 12px; color: var(--muted); margin-bottom: 32px; text-align: center; }
 @media (max-width: 820px) { .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------------- preparing */
-.prep { width: 100%; max-width: 480px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 24px; }
-.prep h1 { font-size: 24px; font-weight: 800; letter-spacing: -.015em; }
+.prep { width: 100%; max-width: 480px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+.prep .hello-sphere { width: 220px; }
+.prep h1 { font-size: 30px; font-weight: 500; letter-spacing: -.02em; }
 .prep p { color: var(--muted); margin-top: 6px; }
-.prep-steps { list-style: none; margin: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--soft-shadow); }
+.prep-steps { list-style: none; margin: 0; padding: 18px 22px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; background: #0d0d0f; border: 1px solid var(--line); border-radius: var(--r-lg); }
 .prep-steps .step { padding: 8px 0; font-size: 14.5px; }
 .prep-steps .step + .step::before { display: none; }
 
@@ -57,7 +64,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .bar { background: var(--surface); border-bottom: 1px solid var(--line); }
 .bar-inner { max-width: 760px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 12px; }
 .bar .who { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; flex: 1; }
-.bar .who b { font-weight: 800; font-size: 15.5px; }
+.bar .who b { font-weight: 600; font-size: 15.5px; }
 .bar .who span { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar .who .spinner { width: 11px; height: 11px; border-width: 2px; }
 .car-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--sunken); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
@@ -103,13 +110,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* things the user does outside the conversation (paying, approving as staff) */
 .control { border-radius: 18px; border: 1.5px dashed var(--accent-line); background: var(--surface); padding: 16px; max-width: 100%; width: 460px; align-self: center; }
 .control-head .ic { border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
-.amount { margin-left: auto; font: 800 20px/1 var(--font); font-variant-numeric: tabular-nums; }
+.amount { margin-left: auto; font: 600 20px/1 var(--font); font-variant-numeric: tabular-nums; }
 
 .result { align-self: stretch; display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 20px; background: var(--surface); box-shadow: var(--soft-shadow); animation: pop .25s ease-out; }
 .result .big-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--sunken); color: var(--ink-2); }
 .result.ok .big-ic { background: var(--ok-soft); color: var(--ok); }
 .result.handoff .big-ic { background: var(--warn-soft); color: var(--warn); }
-.result b { display: block; font-weight: 800; font-size: 16.5px; }
+.result b { display: block; font-weight: 600; font-size: 16.5px; }
 .result p { color: var(--muted); font-size: 14px; margin-top: 2px; }
 .result p.work { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-variant-numeric: tabular-nums; margin-top: 6px; color: var(--ink-2); }
 .result .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -125,6 +132,31 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .composer input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 40px; font-size: 15px; }
 .composer input::placeholder { color: var(--faint); }
 .composer .btn { width: 42px; height: 42px; padding: 0; flex: none; }
+/* ---------------- talk or type (picker) */
+.modes { margin-bottom: 28px; }
+.modes-title { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; text-align: center; }
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 600px) { .mode-grid { grid-template-columns: 1fr; } }
+.mode { display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: 18px 20px; border-radius: var(--r-lg); border: 1px solid var(--line); background: #0d0d0f; color: var(--ink); transition: border-color .12s, background-color .12s; }
+.mode:hover:not(:disabled) { border-color: var(--accent); }
+.mode[aria-pressed="true"] { border-color: var(--accent-line); background: radial-gradient(120% 140% at 0% 0%, #2a0e24, #0d0d0f 60%); box-shadow: 0 0 0 1px var(--accent-line), 0 10px 30px rgb(241 63 196 / .12); }
+.mode:disabled { opacity: .6; cursor: not-allowed; }
+.mode-ic { width: 46px; height: 46px; border-radius: 50%; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); color: var(--ink); display: grid; place-items: center; flex: none; }
+.mode[aria-pressed="true"] .mode-ic { background: var(--hot); border-color: transparent; box-shadow: var(--hot-shadow); color: #fff; }
+.mode b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.mode small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; text-wrap: pretty; }
+.mode .why { color: var(--warn); font-weight: 700; margin-top: 6px; }
+.voice-opts { margin-top: 14px; padding: 16px 20px; border-radius: var(--r-lg); background: #0d0d0f; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.vo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vo-label { font-size: 13px; font-weight: 500; color: var(--muted); width: 100px; flex: none; }
+.voices, .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.voice-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--glass-line); background: #141416; color: var(--ink); font-size: 13.5px; transition: border-color .12s, background-color .12s; }
+.voice-chip .i { color: var(--accent); }
+.voice-chip small { color: var(--muted); font-size: 12px; }
+.voice-chip:hover { border-color: var(--accent); }
+.voice-chip[aria-pressed="true"], .seg button[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.seg button { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--glass-line); background: #141416; color: var(--ink-2); font-size: 13.5px; }
+
 .composer-note { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 18px; padding-left: 20px; }
 @media (max-width: 600px) { .thread, .composer-wrap { padding-left: 14px; padding-right: 14px; } .row.them { padding-right: 0; } .row.me-row { padding-left: 10%; } .composer input { font-size: 16px; } }
 </style>
@@ -137,12 +169,13 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   <div id="viewPick" class="scroll" hidden>
     <div class="page">
       <div class="hello">
-        <div>
-          <h1>What’s going wrong at the gate?</h1>
-          <p>Pick a situation and we’ll set up a fresh garage with that problem, then you can ask the parking assistant for help.</p>
-        </div>
+        <canvas class="hello-sphere" id="pickSphere" aria-hidden="true"></canvas>
+        <p class="hello-hi">Hi, I’m Parky!</p>
+        <h1>What’s going wrong at the gate?</h1>
+        <p>Pick a situation and we’ll set up a fresh garage with that problem. Then talk to me, or type.</p>
         <button class="btn btn-primary btn-lg" id="anyBtn" type="button"></button>
       </div>
+      <div id="modeBand"></div>
       <div id="proofBand"></div>
       <div id="pickBody"></div>
     </div>
@@ -151,57 +184,119 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   <!-- 2. building the world -->
   <div id="viewPrep" class="scroll" hidden>
     <div class="prep">
+      <canvas class="hello-sphere" id="prepSphere" aria-hidden="true"></canvas>
       <div><h1>Setting the scene…</h1><p>Building a garage just for this run.</p></div>
       <ol class="prep-steps" id="prepSteps" aria-live="polite"></ol>
       <div id="prepError"></div>
     </div>
   </div>
 
-  <!-- 3. the conversation -->
-  <div id="viewSession" class="session" hidden>
-    <div class="bar"><div class="bar-inner">
-      <span class="bot" aria-hidden="true" id="botAvatar"></span>
-      <div class="who"><b>Parky</b><span id="statusLine" role="status"></span></div>
-      <span class="car-chip" id="carChip" hidden></span>
-      <button class="btn btn-secondary btn-sm cf-toggle" id="cfToggle" type="button" aria-controls="caseFilePane" aria-expanded="false"></button>
-      <button class="btn btn-ghost btn-icon btn-sm" id="replayTop" type="button" aria-label="Start this situation again" title="Start again"></button>
-      <a class="btn btn-ghost btn-icon btn-sm" href="/" id="newTop" aria-label="Pick another situation" title="Pick another situation"></a>
-    </div></div>
-    <div class="session-body"><div class="convo">
-    <div class="scroll" id="scroll"><div class="thread" id="thread"></div></div>
-    <div class="composer-wrap" id="composerWrap" hidden>
-      <div class="composer-inner">
-        <div class="quick" id="quick" aria-label="Quick replies"></div>
-        <form class="composer" id="composer" autocomplete="off">
-          <label class="sr-only" for="msg">Message Parky</label>
-          <input id="msg" placeholder="Tell Parky what’s wrong…" enterkeyhint="send">
-          <button class="btn btn-primary" id="sendBtn" aria-label="Send message"></button>
-        </form>
-        <div class="composer-note" id="composerNote" aria-live="polite"></div>
+  <!-- 3. the conversation (dark "studio" look: chat screen + voice call screen) -->
+  <div id="viewSession" class="session studio" hidden>
+    <header class="st-top">
+      <button class="glass-btn" id="menuBtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="stMenu"></button>
+      <div class="st-pill">
+        <span class="spark" aria-hidden="true"></span>
+        <span class="st-pill-text"><b>Parky</b><small id="statusLine" role="status">AI Assistant</small></span>
       </div>
-    </div>
+      <button class="glass-btn" id="soundBtn" type="button" aria-pressed="false"></button>
+      <div class="st-menu" id="stMenu" role="menu" hidden>
+        <p class="st-menu-car" id="menuCar" hidden></p>
+        <button type="button" role="menuitem" id="menuCase"></button>
+        <button type="button" role="menuitem" id="replayTop"></button>
+        <a role="menuitem" href="/" id="newTop"></a>
+        <a role="menuitem" href="/console" target="_blank" rel="noopener" id="menuOps"></a>
+      </div>
+    </header>
+    <div class="session-body"><div class="convo">
+      <div class="scroll" id="scroll">
+        <section class="st-hero" id="hero">
+          <canvas class="sphere" id="sphere" aria-hidden="true"></canvas>
+          <p class="st-hi">Hi, I’m Parky!</p>
+          <h1 class="st-ask">How can I help you today?</h1>
+          <p class="st-car" id="carChip" hidden></p>
+        </section>
+        <div class="thread" id="thread"></div>
+      </div>
+      <div class="composer-wrap" id="composerWrap" hidden>
+        <div class="composer-inner">
+          <div class="quick" id="quick" aria-label="Things you can say"></div>
+          <div class="st-bar">
+            <form class="composer" id="composer" autocomplete="off">
+              <button class="bar-btn" id="plusBtn" type="button" aria-label="Show suggestions" aria-pressed="true"></button>
+              <label class="sr-only" for="msg">Message Parky</label>
+              <input id="msg" placeholder="Message…" enterkeyhint="send">
+              <button class="bar-icon" id="cfToggle" type="button" aria-label="Show what Parky is doing" aria-controls="caseFilePane" aria-expanded="false"></button>
+            </form>
+            <button class="mic-btn" id="sendBtn" type="submit" form="composer" aria-label="Start a voice call"></button>
+          </div>
+          <div class="composer-note" id="composerNote" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
     <aside class="casefile-pane" id="caseFilePane" aria-label="Live case file"><button class="btn btn-ghost btn-sm cf-close" id="cfClose" type="button">Back to the chat</button><div class="casefile" id="caseFile"></div></aside>
     </div>
+
+    <!-- voice call -->
+    <section class="call" id="vdock" aria-label="Voice call with Parky" hidden>
+      <div class="call-glow" id="callGlow" aria-hidden="true"></div>
+      <header class="st-top">
+        <button class="glass-btn" id="callBack" type="button" aria-label="Back to the chat"></button>
+        <span></span>
+        <button class="glass-btn" id="callMore" type="button" aria-label="Show what Parky is doing" aria-controls="caseFilePane"></button>
+      </header>
+      <canvas class="waves" id="waves" aria-hidden="true"></canvas>
+      <div class="call-mid">
+        <div class="call-timer" id="callTimer">00:00</div>
+        <div class="call-status" id="vStatus" role="status"></div>
+        <p class="call-caption" id="vCaption"></p>
+        <div class="call-action" id="vcAction"></div>
+      </div>
+      <div class="call-controls">
+        <button class="glass-btn sm" id="vPause" type="button" aria-pressed="false"></button>
+        <button class="mic-btn big" id="orb" type="button" data-state="idle"></button>
+        <button class="glass-btn sm" id="vEnd" type="button" aria-label="End the voice call and keep chatting"></button>
+      </div>
+    </section>
   </div>
 </main>
 
 <script>
 const { icon, $, esc, money, plate, clock, words, cap, api, toast, Timeline } = PO;
 PO.mountNav('sim');
-$('sendBtn').innerHTML = icon('arrowRight', 18, 2.25);
 $('anyBtn').innerHTML = `${icon('shuffle', 16, 2)}Surprise me`;
-$('botAvatar').innerHTML = `${icon('car', 20, 2)}<span class="live"></span>`;
-$('replayTop').innerHTML = icon('replay', 16, 2);
-$('newTop').innerHTML = icon('plus', 16, 2);
-$('cfToggle').innerHTML = `${icon('activity', 14, 2)}<span class="lbl">Case file</span>`;
-$('cfToggle').setAttribute('aria-label', 'Show what Parky is doing');
-$('cfToggle').onclick = () => {
-  const open = $('caseFilePane').classList.toggle('open');
+$('replayTop').innerHTML = `${icon('replay', 16, 2)}Start this situation again`;
+$('newTop').innerHTML = `${icon('plus', 16, 2)}Pick another situation`;
+$('menuCase').innerHTML = `${icon('activity', 16, 2)}What Parky is doing`;
+$('menuOps').innerHTML = `${icon('headset', 16, 2)}Operations console`;
+$('menuBtn').innerHTML = icon('menu', 20, 2);
+$('plusBtn').innerHTML = icon('plus', 20, 2);
+$('cfToggle').innerHTML = icon('activity', 20, 2);
+$('callBack').innerHTML = icon('arrowLeft', 20, 2);
+$('callMore').innerHTML = icon('moreV', 20, 2);
+$('vEnd').innerHTML = icon('x', 18, 2);
+// The four-point star in the name pill.
+document.querySelector('.st-pill .spark').innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ad9"/><stop offset=".55" stop-color="#e9218f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><path fill="url(#spg)" d="M12 1c.6 5.6 3.4 8.4 11 11-7.6 2.6-10.4 5.4-11 11-.6-5.6-3.4-8.4-11-11 7.6-2.6 10.4-5.4 11-11Z"/></svg>';
+// Menu (top left)
+function setMenu(open) {
+  $('stMenu').hidden = !open;
+  $('menuBtn').setAttribute('aria-expanded', String(open));
+  if (open) $('stMenu').querySelector('button, a')?.focus();
+}
+$('menuBtn').onclick = (ev) => { ev.stopPropagation(); setMenu($('stMenu').hidden); };
+document.addEventListener('click', (ev) => { if (!$('stMenu').hidden && !$('stMenu').contains(ev.target)) setMenu(false); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('stMenu').hidden) { setMenu(false); $('menuBtn').focus(); } });
+$('stMenu').addEventListener('click', (ev) => { if (ev.target.closest('button, a')) setMenu(false); });
+$('menuCase').onclick = () => openCaseFile(true);
+function openCaseFile(open) {
+  $('caseFilePane').classList.toggle('open', open);
   $('cfToggle').setAttribute('aria-expanded', String(open));
-};
+  if (open) $('cfClose').focus();
+}
+$('cfToggle').setAttribute('aria-label', 'Show what Parky is doing');
+$('cfToggle').onclick = () => openCaseFile(!$('caseFilePane').classList.contains('open'));
 $('cfClose').innerHTML = `${icon('arrowRight', 14, 2)}Back to the chat`;
-$('cfClose').onclick = () => { $('caseFilePane').classList.remove('open'); $('cfToggle').setAttribute('aria-expanded', 'false'); $('cfToggle').focus(); };
+$('cfClose').onclick = () => { openCaseFile(false); (voiceMode() ? $('callMore') : $('cfToggle')).focus(); };
 const CF = new CaseFile($('caseFile'));
 
 /** Lab results from the last proof run, as the report states them (simulated data, labelled as such). */
@@ -257,11 +352,12 @@ const APPROVAL = {
 };
 
 // phase: pick | prep | connecting | plate | chat
-const S = { phase: 'pick', catalog: null, brief: null, busy: false, waiting: false, approvals: 0, card: false, staff: '', ended: false, outcome: null, closedBy: null, used: new Set(), tl: null, buf: [], lastAi: '' };
+const S = { mode: localStorage.getItem('po-mode') === 'chat' ? 'chat' : 'voice', phase: 'pick', catalog: null, brief: null, busy: false, waiting: false, approvals: 0, card: false, staff: '', ended: false, outcome: null, closedBy: null, used: new Set(), tl: null, buf: [], lastAi: '' };
 
 // ---------------------------------------------------------------- views
 function show(view) {
-  for (const v of ['viewPick', 'viewPrep', 'viewSession']) $(v).hidden = v !== view;
+  document.body.classList.toggle('in-session', view === 'viewSession');
+    for (const v of ['viewPick', 'viewPrep', 'viewSession']) $(v).hidden = v !== view;
   document.title = view === 'viewSession' ? 'Parky · ParkOptimal' : 'ParkOptimal · Parking help';
 }
 
@@ -336,19 +432,30 @@ async function prepare(scenarioId) {
 // ---------------------------------------------------------------- the conversation
 function enter() {
   const b = S.brief;
-  history.replaceState(null, '', `?s=${encodeURIComponent(b.scenarioId)}`);
+  history.replaceState(null, '', `?s=${encodeURIComponent(b.scenarioId)}&m=${S.mode}`);
   Object.assign(S, { phase: 'connecting', busy: false, waiting: false, approvals: 0, card: false, staff: '', ended: false, outcome: null, closedBy: null, buf: [], lastAi: '' });
   S.tl?.destroy();
   S.tl = null;
+  PV.hush(); PV.cancel();
+  Object.assign(V, { paused: false, typing: false, doing: '', yapped: new Set(), lastYap: 0, plate: null });
+  clearTimeout(V.thinkTimer);
+  document.body.classList.toggle('voice-mode', voiceMode());
+  if (voiceMode()) [...THINK, 'Great, thanks! What’s going on?', 'No problem. What’s going on?'].forEach((t) => PV.prefetch(t));
   show('viewSession');
   $('thread').innerHTML = '';
   CF.reset();
   $('carChip').hidden = !b.driver;
   if (b.driver) $('carChip').innerHTML = `<span class="plate-tag">${esc(plate(b.driver.plate))}</span><span class="veh">Your ${esc(b.driver.vehicle)}</span>`;
   $('carChip').title = 'The car you’re driving in this simulation';
+  $('menuCar').hidden = !b.driver;
+  if (b.driver) $('menuCar').innerHTML = `${icon('car', 14, 2)}You’re driving: ${esc(plate(b.driver.plate))} · ${esc(b.driver.vehicle)}`;
+  S.spoke = false; S.chips = null;
+  $('vcAction').innerHTML = '';
+  openCaseFile(false);
+  V.callStart = Date.now();
   renderQuick();
   render();
-  api('/api/chat/start', { simId: b.simId }).catch((e) => {
+  api('/api/chat/start', { simId: b.simId, voice: voiceMode() }).catch((e) => {
     pillEvent('alert', `Couldn’t connect: ${e.message}`);
     S.phase = 'chat'; S.ended = true; S.outcome = 'error';
     resultBlock();
@@ -357,11 +464,18 @@ function enter() {
 }
 
 /** Suggested lines from the scenario script, one tap to put in the message box. */
+const chipIcon = (t) => /ticket/i.test(t) ? 'ticket' : /card|pay|paid|charge|reader/i.test(t) ? 'card' : /plate|camera/i.test(t) ? 'camera' : /monthly|pass|permit|renew/i.test(t) ? 'idCard' : /person|human|someone|manager/i.test(t) ? 'headset' : /gate|barrier|exit|out/i.test(t) ? 'gate' : 'message';
 function renderQuick() {
   const b = S.brief;
-  const lines = [b.opening, ...b.details].filter((t) => !S.used.has(t));
-  $('quick').innerHTML = lines.length ? `<span class="quick-label">Try saying</span>${lines.map((t) => `<button class="chip-btn" type="button" title="${esc(t)}">${esc(t)}</button>`).join('')}` : '';
-  for (const btn of $('quick').querySelectorAll('button')) btn.onclick = () => { $('msg').value = btn.title; $('msg').focus(); };
+  const lines = [b.opening, ...b.details, 'I’d like to talk to a real person'].filter((t) => !S.used.has(t));
+  const chip = (t) => `<button class="s-chip" type="button" title="${esc(t)}"><span class="ic">${icon(chipIcon(t), 16, 2)}</span><span>${esc(t)}</span></button>`;
+  const rows = [lines.filter((_, i) => i % 2 === 0), lines.filter((_, i) => i % 2 === 1)].filter((r) => r.length);
+  $('quick').innerHTML = rows.map((r) => `<div class="quick-row">${r.map(chip).join('')}</div>`).join('');
+  for (const btn of $('quick').querySelectorAll('button')) btn.onclick = () => {
+    // Voice call, not typing: say the line as if spoken. Otherwise put it in the message box.
+    if (voiceMode() && !V.typing) { if (S.phase === 'chat' && canTalk()) { PV.cancel(); say(btn.title); } return; }
+    $('msg').value = btn.title; $('msg').focus();
+  };
 }
 
 function statusText() {
@@ -375,7 +489,7 @@ function statusText() {
   if (S.approvals) return { kind: 'warn', text: 'Checking with staff' };
   if (S.busy) return { kind: 'live', text: 'Working on it…' };
   if (S.phase === 'connecting') return { kind: 'live', text: 'Connecting…' };
-  return { kind: 'idle', text: `Online · ${S.brief?.place.laneName ?? 'Intercom'}` };
+  return { kind: 'idle', text: `AI Assistant · ${S.brief?.place.laneName ?? 'Intercom'}` };
 }
 
 function render() {
@@ -383,13 +497,29 @@ function render() {
   const st = statusText();
   $('statusLine').innerHTML = `${st.kind === 'live' ? '<span class="spinner" aria-hidden="true"></span>' : ''}${esc(st.text)}`;
   const canType = S.phase === 'chat' && !S.ended;
+  const vm = voiceMode();
   $('composerWrap').hidden = !canType;
+  $('composer').hidden = vm && !V.typing; // voice call: the dock is the input; typing is optional
+  $('vdock').hidden = !vm || S.phase === 'pick' || S.phase === 'prep';
   const blocked = S.busy && !S.staff;
-  $('msg').disabled = $('sendBtn').disabled = blocked;
+  $('msg').disabled = blocked;
+  renderSend();
+  $('hero').classList.toggle('compact', S.phase === 'chat' || !!S.spoke); // the big greeting steps back once the chat is going
+  const chipsOpen = S.chips ?? !S.spoke;
+  $('plusBtn').setAttribute('aria-pressed', String(chipsOpen));
+  $('plusBtn').setAttribute('aria-label', chipsOpen ? 'Hide suggestions' : 'Show suggestions');
+  $('soundBtn').hidden = !PV.enabled();
+  $('soundBtn').innerHTML = icon(V.readAloud ? 'volume' : 'volumeOff', 20, 2);
+  $('soundBtn').setAttribute('aria-pressed', String(V.readAloud));
+  $('soundBtn').setAttribute('aria-label', V.readAloud ? 'Stop reading replies aloud' : 'Read Parky’s replies aloud');
   $('msg').placeholder = S.staff ? `Reply to ${S.staff}…` : S.waiting ? 'Type your answer…' : S.lastAi ? 'Reply to Parky…' : 'Tell Parky what’s wrong…';
-  $('composerNote').innerHTML = blocked ? '<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>Parky is working on it. You can reply in a moment.' : '';
-  $('quick').hidden = blocked || !!S.outcome;
-  if (canType && !blocked && document.activeElement === document.body) $('msg').focus();
+  $('composerNote').innerHTML = blocked && !vm ? '<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>Parky is working on it. You can reply in a moment.' : '';
+  $('quick').hidden = blocked || !!S.outcome || !chipsOpen;
+  if (vm) {
+    if ((S.ended || S.outcome) && PV.listening) PV.cancel();
+    renderVoice();
+    setTimeout(autoListen, 0);
+  } else if (canType && !blocked && document.activeElement === document.body) $('msg').focus();
 }
 
 // ---------------------------------------------------------------- thread helpers
@@ -403,8 +533,9 @@ const me = (t) => add(`<div class="row me-row"><div class="stack"><div class="bu
 const pillEvent = (ic, t) => add(`<div class="pill-event">${icon(ic, 14, 2)}<span>${esc(t)}</span></div>`);
 const botAv = () => `<span class="bot sm" aria-hidden="true">${icon('car', 16, 2)}</span>`;
 /** A Parky message. `extra` adds interactive content under the bubble. */
-function aiSay(text, extra = '') {
+function aiSay(text, extra = '', spokenText = text) {
   S.lastAi = text;
+  voiceSay(spokenText);
   return add(`<div class="row them">${botAv()}<div class="stack"><span class="name">Parky</span><div class="bubble">${esc(text)}</div>${extra}</div></div>`);
 }
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -433,13 +564,14 @@ function flushSay() {
   if (norm(S.lastAi) === norm(text)) return;
   S.lastAi = text;
   const row = S.tl?.el.closest('.row');
-  if (row && row === $('thread').lastElementChild) { row.querySelector('.stack').insertAdjacentHTML('beforeend', `<div class="bubble">${esc(text)}</div>`); scrollDown(); }
+  if (row && row === $('thread').lastElementChild) { row.querySelector('.stack').insertAdjacentHTML('beforeend', `<div class="bubble">${esc(text)}</div>`); scrollDown(); voiceSay(text); }
   else aiSay(text);
 }
 
 let CUR = null; // server timestamp of the event being handled
 function turnStart() {
   if (S.tl) return;
+  V.yapped = new Set(); V.doing = '';
   S.tl = new Timeline({ mode: 'customer', ucNames: UC_NAME });
   S.tl.stamp(CUR);
   add(`<div class="row them">${botAv()}<div class="stack"><span class="name">Parky</span></div></div>`).querySelector('.stack').appendChild(S.tl.el);
@@ -471,10 +603,22 @@ function askPlate(options) {
   const plates = options.filter((o) => o.plate);
   const q = !plates.length ? 'Hi! I couldn’t read a plate at this lane. What’s your plate number?'
     : plates.length === 1 ? 'Hi! Need a hand? Is this your car?' : 'Hi! Need a hand? I can see a few cars here. Which one is yours?';
+  // Voice call: Parky reads the cars out loud and the caller answers by voice (the buttons still work).
   const box = aiSay(q, `<div class="plates">${plates.map((o) => `<button class="plate-choice" type="button" data-p="${esc(o.plate)}"><span class="plate-tag">${esc(plate(o.plate))}</span><small>${esc(o.vehicle)}</small></button>`).join('')}</div>
-    <div class="plate-more">${plates.length ? `<button class="chip-btn quiet" type="button" data-a="type">${plates.length === 1 ? 'That’s not mine' : 'Mine isn’t here'}</button>` : ''}<button class="chip-btn quiet" type="button" data-a="unsure">I’m not sure</button></div>`);
-  const col = box.querySelector('.stack');
+    <div class="plate-more">${plates.length ? `<button class="chip-btn quiet" type="button" data-a="type">${plates.length === 1 ? 'That’s not mine' : 'Mine isn’t here'}</button>` : ''}<button class="chip-btn quiet" type="button" data-a="unsure">I’m not sure</button></div>`, plateQuestion(plates));
+  let col = box.querySelector('.stack');
+  if (voiceMode()) {
+    // the choices sit on the call screen; the question stays in the transcript
+    const extra = [...col.querySelectorAll('.plates, .plate-more')];
+    $('vcAction').innerHTML = '<div class="stack"></div>';
+    col = $('vcAction').firstElementChild;
+    for (const x of extra) col.appendChild(x);
+  }
   const done = (answer, label) => {
+    if (col.dataset.done) return; // answered already (button or voice)
+    col.dataset.done = '1';
+    V.plate = null;
+    if (PV.listening) PV.cancel();
     col.querySelector('.plates')?.remove(); col.querySelector('.plate-more')?.remove(); col.querySelector('.plate-form')?.remove();
     me(label);
     api('/api/chat/plate', { plate: answer }).catch((e) => toast(e.message));
@@ -484,19 +628,26 @@ function askPlate(options) {
     if (col.querySelector('.plate-form')) return;
     col.insertAdjacentHTML('beforeend', '<form class="plate-form"><label class="sr-only" for="plateIn">Your plate number</label><input class="input" id="plateIn" placeholder="ABC 1234" maxlength="10" autocomplete="off" spellcheck="false"><button class="btn btn-primary">Confirm</button></form>');
     const f = col.querySelector('.plate-form');
-    f.querySelector('input').focus();
+    if (!voiceMode()) f.querySelector('input').focus();
     f.onsubmit = (ev) => { ev.preventDefault(); const v = f.querySelector('input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v) done(v, plate(v)); };
     scrollDown();
   };
   col.querySelector('[data-a="type"]')?.addEventListener('click', typeIt);
   col.querySelector('[data-a="unsure"]').onclick = () => done(null, 'I’m not sure');
   if (!plates.length) typeIt();
+  V.plate = { plates, stage: plates.length ? 'pick' : 'spell', tries: 0, done: (answer, said) => done(answer, said) };
 }
 
 // ---------------------------------------------------------------- simulator controls
+/** Something the caller (or "staff") must tap: in the thread, or on the call screen during a voice call. */
+function place(html) {
+  if (!voiceMode()) return add(html);
+  $('vcAction').innerHTML = html;
+  return $('vcAction').firstElementChild;
+}
 function approvalControl(e) {
   const action = String(e.what || '').split(' ')[0];
-  const el = add(`<div class="control" id="${esc(e.id)}"><div class="control-head"><span class="ic">${icon('shield', 18, 2)}</span><div><span class="role-tag">You’re staff now</span><b>${esc(APPROVAL[action] || cap(words(action)))}?</b><small>Parky needs a ${esc(PO.roleName(e.role).toLowerCase())} to say yes.</small></div></div>
+  const el = place(`<div class="control" id="${esc(e.id)}"><div class="control-head"><span class="ic">${icon('shield', 18, 2)}</span><div><span class="role-tag">You’re staff now</span><b>${esc(APPROVAL[action] || cap(words(action)))}?</b><small>Parky needs a ${esc(PO.roleName(e.role).toLowerCase())} to say yes.</small></div></div>
     <div class="actions"><button class="btn btn-primary btn-sm" type="button" data-ok="1">${icon('check', 14, 2)}Approve</button><button class="btn btn-secondary btn-sm" type="button" data-ok="0">Decline</button></div></div>`);
   for (const b of el.querySelectorAll('[data-ok]')) b.onclick = () => {
     el.querySelectorAll('button').forEach((x) => (x.disabled = true));
@@ -505,7 +656,7 @@ function approvalControl(e) {
 }
 
 function cardControl(amountCents) {
-  const el = add(`<div class="control" id="reader"><div class="control-head"><span class="ic">${icon('card', 18, 2)}</span><div><span class="role-tag">Card reader</span><b>Ready when you are</b><small>Tap to pay, or see what happens if you don’t.</small></div><span class="amount">${money(amountCents)}</span></div>
+  const el = place(`<div class="control" id="reader"><div class="control-head"><span class="ic">${icon('card', 18, 2)}</span><div><span class="role-tag">Card reader</span><b>Ready when you are</b><small>Tap to pay, or see what happens if you don’t.</small></div><span class="amount">${money(amountCents)}</span></div>
     <div class="actions"><button class="btn btn-primary btn-sm" type="button" data-o="SUCCESS">${icon('card', 14, 2)}Tap card</button><button class="btn btn-secondary btn-sm" type="button" data-o="DECLINE">Card gets declined</button><button class="btn btn-ghost btn-sm" type="button" data-o="none">Don’t pay</button></div>
     <div class="more">Or simulate a glitch:<button class="link-btn" type="button" data-o="TIMEOUT_AFTER_SUCCESS">reader times out</button><button class="link-btn" type="button" data-o="DUPLICATE">double charge</button><button class="link-btn" type="button" data-o="DELAYED">stuck processing</button></div></div>`);
   el.dataset.amount = money(amountCents);
@@ -529,19 +680,299 @@ function resultBlock(r = {}) {
   add(`<div class="result ${kind}"><span class="big-ic">${icon(head[0], 22, 2)}</span><div><b>${esc(head[1])}</b><p>${esc(head[2])}</p>${work ? `<p class="work">${icon('activity', 13, 2)}${esc(work)}</p>` : ''}
     <div class="actions"><button class="btn btn-primary btn-sm" type="button" data-act="replay">${icon('replay', 14, 2)}Try it again</button><a class="btn btn-secondary btn-sm" href="/">${icon('plus', 14, 2)}New situation</a>${c === 'HANDED_OFF' ? `<a class="btn btn-ghost btn-sm" href="/console" target="_blank" rel="noopener">${icon('headset', 14, 2)}Open Operations</a>` : ''}</div></div></div>`)
     .querySelector('[data-act="replay"]').onclick = replay;
+  if (voiceMode()) {
+    $('vcAction').innerHTML = `<div class="result ${kind}"><span class="big-ic">${icon(head[0], 22, 2)}</span><div><b>${esc(head[1])}</b><p>${esc(head[2])}</p>
+      <div class="actions"><button class="btn btn-primary btn-sm" type="button" data-act="replay">${icon('replay', 14, 2)}Try it again</button><a class="btn btn-secondary btn-sm" href="/">${icon('plus', 14, 2)}New situation</a><button class="btn btn-ghost btn-sm" type="button" data-act="chat">${icon('message', 14, 2)}See the chat</button></div></div></div>`;
+    $('vcAction').querySelector('[data-act="replay"]').onclick = replay;
+    $('vcAction').querySelector('[data-act="chat"]').onclick = endVoice;
+  }
 }
 
 // ---------------------------------------------------------------- composer + actions
-$('composer').addEventListener('submit', async (ev) => {
+$('composer').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const t = $('msg').value.trim();
   if (!t || $('msg').disabled) return;
   $('msg').value = '';
+  say(t);
+});
+async function say(t) {
   if ([S.brief.opening, ...S.brief.details].includes(t)) { S.used.add(t); renderQuick(); }
   S.busy = !S.staff; render();
   try { await api('/api/say', { text: t }); } catch (e) { S.busy = false; toast(e.message); render(); }
-});
+}
 function replay() { if (S.brief) enter(); }
+
+// ---------------------------------------------------------------- voice mode (AWS Transcribe + Polly, via the server)
+// The caller talks hands-free: Parky speaks, then listens; a pause sends. While Parky works it says what it's doing.
+const V = { readAloud: false, callStart: 0, ready: false, paused: false, typing: false, talking: false, listening: false, ending: false, speaking: false, heard: '', saying: '', doing: '', lastYap: 0, yapped: new Set(), thinkTimer: 0, plate: null };
+const voiceMode = () => S.mode === 'voice' && V.ready;
+const staffVoice = () => (['Matthew', 'Stephen', 'Kenneth', 'Nate'].includes(PV.settings.voice) ? 'Ruth' : 'Matthew');
+/** Parky (or a staff member) says this aloud, in voice mode. */
+function voiceSay(text, who = 'agent') {
+  if (!voiceMode() && !(V.readAloud && PV.enabled())) return; // chat: only if "read aloud" is on
+  clearTimeout(V.thinkTimer);
+  PV.speak(text, who === 'staff' ? { voice: staffVoice() } : {});
+}
+
+/** What Parky says while it works, so the caller isn't left in silence. */
+const THINK = ['Okay, one moment.', 'Got it. Let me look into that.', 'Sure, give me a second.', 'Alright, let me check.', 'Okay, bear with me a sec.'];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const YAP = {
+  set_workflow: () => 'Okay, I think I know what’s going on.',
+  get_lane_events: () => 'I’m checking what’s happened at your gate in the last few minutes.',
+  find_customer_records: (a) => (a.plate ? `I’m pulling up everything we have on ${plate(String(a.plate))}.` : 'I’m pulling up your records now.'),
+  find_sessions: () => pick(['Let me find your parking visit.', 'I’m looking up your visit now.']),
+  get_lpr_reads: () => 'I’m checking what the plate camera saw.',
+  find_payments: () => 'Let me look at your card payments.',
+  get_payment_status: () => 'I’m double-checking that with the card company.',
+  quote_fee: () => 'Let me work out what you owe.',
+  get_contract_right: () => 'I’m checking your monthly pass.',
+  get_device_state: () => 'Let me check the equipment at your lane.',
+  get_staff: () => 'Let me see who’s on duty.',
+  check_page: () => 'Still waiting to hear back from the team.',
+  open_barrier: () => 'Opening the gate for you now.',
+  link_payment: () => 'I’m applying your payment.',
+  close_session: () => 'Just closing out your visit.',
+  reset_antipassback: () => 'I’m resetting your card.',
+  resync_lane_cache: () => 'I’m refreshing your pass at the gate.',
+  page_staff: () => 'I’m getting a team member for you.',
+};
+function yap(text, key) {
+  if (!voiceMode() || !text) return;
+  const now = Date.now();
+  if (key && V.yapped.has(key)) return;
+  if (now - V.lastYap < 3200 || PV.state.speaking) return; // never talk over itself or chatter
+  if (key) V.yapped.add(key);
+  V.lastYap = now;
+  PV.speak(text, { filler: true });
+}
+function onThinking() {
+  if (!voiceMode()) return;
+  clearTimeout(V.thinkTimer);
+  if (V.yapped.has('think')) return;
+  V.thinkTimer = setTimeout(() => { if (S.busy) yap(pick(THINK), 'think'); }, 600);
+}
+function onToolStart(name, args) {
+  V.doing = PO.stepInfo(name)[1];
+  const f = YAP[name];
+  if (f) yap(f(args || {}), name);
+}
+
+/** The caller can talk now: their turn, nothing pending, nobody working. */
+const canTalk = () => (S.phase === 'chat' || S.phase === 'plate') && !S.ended && !S.outcome && !(S.busy && !S.staff) && !S.card && !S.approvals;
+async function talk() {
+  if (V.talking || !voiceMode()) return;
+  V.talking = true;
+  try {
+    const t = await PV.listen();
+    if (!t) { V.paused = true; render(); return; } // nobody spoke: wait for a tap
+    if (S.phase === 'plate') plateAnswer(t);
+    else if (canTalk()) say(t);
+    else { $('msg').value = t; V.typing = true; render(); }
+  } catch (e) {
+    V.paused = true;
+    toast(e.name === 'NotAllowedError' ? 'Microphone access was blocked. Allow it in the browser’s address bar to talk to Parky.' : e.message);
+    render();
+  } finally {
+    V.talking = false;
+    setTimeout(autoListen, 50);
+  }
+}
+/** Hands-free: once Parky has finished talking and it's the caller's turn, listen. */
+function autoListen() {
+  if (voiceMode() && !V.paused && !V.typing && canTalk() && !V.talking && !PV.state.speaking) talk();
+}
+PV.onIdle(() => setTimeout(autoListen, 200));
+PV.onChange((st) => {
+  $('orb').style.setProperty('--lvl', st.level.toFixed(2));
+  $('vdock').style.setProperty('--lvl', st.listening ? st.level.toFixed(2) : '0');
+  const changed = st.listening !== V.listening || st.ending !== V.ending || st.speaking !== V.speaking || st.heard !== V.heard || st.saying !== V.saying;
+  Object.assign(V, { listening: st.listening, ending: st.ending, speaking: st.speaking, heard: st.heard, saying: st.saying });
+  if (changed) renderVoice();
+});
+
+$('orb').onclick = () => {
+  if (!voiceMode()) return;
+  if (V.listening) { PV.stop(); return; } // send now
+  V.paused = false;
+  V.typing = false;
+  if (V.speaking) PV.hush(); // interrupt Parky
+  if (canTalk()) talk();
+  render();
+};
+$('vPause').onclick = () => {
+  V.paused = !V.paused;
+  if (V.paused) PV.cancel(); else setTimeout(autoListen, 0);
+  render();
+};
+/** Chat -> voice call (the mic button), and back (X or the back arrow). The agent is told which. */
+function startVoice() {
+  if (!V.ready) { toast(PV.enabled() ? 'Your browser only allows the microphone on https or localhost.' : 'Voice isn’t set up on this server.'); return; }
+  S.mode = 'voice';
+  V.paused = false; V.typing = false; V.callStart = Date.now();
+  openCaseFile(false);
+  api('/api/chat/channel', { voice: true }).catch(() => {});
+  render();
+  setTimeout(autoListen, 0);
+}
+function endVoice() {
+  PV.cancel(); PV.hush();
+  S.mode = 'chat';
+  openCaseFile(false);
+  api('/api/chat/channel', { voice: false }).catch(() => {});
+  render();
+  scrollDown();
+}
+$('vEnd').onclick = endVoice;
+$('callBack').onclick = endVoice;
+$('callMore').onclick = () => openCaseFile(true);
+$('plusBtn').onclick = () => { S.chips = !(S.chips ?? !S.spoke); render(); };
+$('soundBtn').onclick = () => { V.readAloud = !V.readAloud; if (!V.readAloud) PV.hush(); render(); };
+/** The round button by the message box: mic (voice call) when empty, send arrow when there's text. */
+function renderSend() {
+  const typed = !!$('msg').value.trim();
+  const b = $('sendBtn');
+  const wantSend = typed || !V.ready;
+  if (b.dataset.kind !== (wantSend ? 'send' : 'mic')) {
+    b.dataset.kind = wantSend ? 'send' : 'mic';
+    b.innerHTML = icon(wantSend ? 'arrowRight' : 'micSpark', 24, 2);
+    b.setAttribute('aria-label', wantSend ? 'Send message' : 'Start a voice call');
+  }
+  b.disabled = wantSend && (!typed || $('msg').disabled);
+}
+$('msg').addEventListener('input', renderSend);
+$('sendBtn').addEventListener('click', (ev) => { if ($('sendBtn').dataset.kind === 'mic') { ev.preventDefault(); startVoice(); } });
+// the call clock
+setInterval(() => {
+  if ($('vdock').hidden) return;
+  const s = Math.floor((Date.now() - (V.callStart || Date.now())) / 1000);
+  $('callTimer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}, 500);
+// canvases: the sphere (chat) and the light waves (call) move with what's happening
+PS.sphere($('sphere'), () => (S.busy ? 0.65 : V.speaking ? 0.5 : 0.12));
+PS.sphere($('pickSphere'), () => (V.speaking ? 0.5 : 0.12));
+PS.sphere($('prepSphere'), () => 0.7);
+PS.waves($('waves'), () => (V.listening ? Math.min(1, 0.12 + PV.state.level * 1.3) : V.speaking ? 0.42 + 0.22 * Math.sin(performance.now() / 260) : V.ending || S.busy ? 0.2 : 0.07));
+
+function renderVoice() {
+  const on = voiceMode();
+  if (!on) return;
+  const st = V.listening ? 'listening' : V.speaking ? 'speaking' : V.ending || (S.busy && !S.staff) ? 'thinking' : S.ended || S.outcome ? 'off' : V.paused || V.typing ? 'paused' : 'idle';
+  const orb = $('orb');
+  orb.dataset.state = st;
+  if (orb.dataset.icon !== st) { orb.dataset.icon = st; orb.innerHTML = icon(st === 'paused' ? 'micOff' : 'micSpark', 30, 2); }
+  orb.setAttribute('aria-label', st === 'listening' ? 'Done talking, send it now' : st === 'speaking' ? 'Interrupt Parky and talk' : 'Talk to Parky');
+  const dots = '<span class="spinner" aria-hidden="true"></span>';
+  const status = {
+    listening: 'Listening… pause when you’re done',
+    speaking: `${S.staff ? esc(S.staff) : 'Parky'} is talking · tap the mic to interrupt`,
+    thinking: V.ending ? `${dots}Got it…` : `${dots}${esc(V.doing || 'Working on it')}…`,
+    off: S.outcome === 'HANDED_OFF' ? 'A team member is on the way' : 'Call ended',
+    paused: 'Mic paused · tap the mic to talk',
+    idle: S.card ? 'Use the card reader when you’re ready' : S.approvals ? 'Waiting for a staff decision' : S.phase === 'connecting' ? `${dots}Connecting…` : 'Your turn · just start talking',
+  }[st];
+  $('vStatus').innerHTML = status;
+  const cap = $('vCaption');
+  const text = V.listening || V.ending ? V.heard : V.saying || '';
+  cap.textContent = text || (V.listening ? '…' : st === 'idle' && S.phase !== 'connecting' ? 'Tap the mic if I don’t hear you.' : '');
+  cap.className = `call-caption${V.listening || V.ending ? ' you' : !text ? ' hint' : ''}`;
+  $('vdock').style.setProperty('--lvl', V.listening ? PV.state.level.toFixed(2) : '0');
+  $('vPause').innerHTML = icon(V.paused ? 'play' : 'pause', 18, 2);
+  $('vPause').setAttribute('aria-pressed', String(V.paused));
+  $('vPause').setAttribute('aria-label', V.paused ? 'Resume hands-free listening' : 'Pause the microphone');
+  $('vPause').title = V.paused ? 'Resume listening' : 'Pause the mic';
+}
+
+// ---------------------------------------------------------------- plate by voice
+const NUM = { zero: '0', oh: '0', o: '0', one: '1', two: '2', to: '2', too: '2', three: '3', four: '4', for: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9' };
+const NATO = { alpha: 'A', bravo: 'B', charlie: 'C', delta: 'D', echo: 'E', foxtrot: 'F', golf: 'G', hotel: 'H', india: 'I', juliet: 'J', kilo: 'K', lima: 'L', mike: 'M', november: 'N', oscar: 'O', papa: 'P', quebec: 'Q', romeo: 'R', sierra: 'S', tango: 'T', uniform: 'U', victor: 'V', whiskey: 'W', xray: 'X', yankee: 'Y', zulu: 'Z' };
+/** "a b c one two three four" / "ABC 1234" / "alpha bravo..." -> "ABC1234" (best effort). */
+function spokenPlate(t) {
+  let out = '';
+  for (const w of String(t).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean)) {
+    if (NATO[w]) out += NATO[w];
+    else if (NUM[w] && (w.length > 2 || /\d$/.test(out))) out += NUM[w];
+    else if (/^[a-z]$/.test(w) || /\d/.test(w) || (/^[a-z]{2,3}$/.test(w) && w === w.replace(/[aeiou]/g, ''))) out += w.toUpperCase();
+  }
+  return out;
+}
+function plateQuestion(plates) {
+  const desc = (o) => `${/^[aeiou]/i.test(o.vehicle) ? 'an' : 'a'} ${o.vehicle}, plate ${plate(o.plate)}`;
+  if (!plates.length) return 'Hi, I’m Parky! I couldn’t read a plate at this lane. What’s your plate number? You can spell it out.';
+  if (plates.length === 1) return `Hi, I’m Parky! I can see ${desc(plates[0])}. Is that your car?`;
+  return `Hi, I’m Parky! I can see a few cars here: ${plates.map(desc).join('; ')}. Which one is yours?`;
+}
+function plateAnswer(t) {
+  const P = V.plate;
+  if (!P) return;
+  const say1 = (x) => { aiSay(x); render(); };
+  const n = ` ${t.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ')} `;
+  const unsure = /not sure|don'?t know|no idea|can'?t remember|forgot/.test(n);
+  const compact = spokenPlate(t);
+  const byPlate = P.plates.find((o) => compact.includes(o.plate) || (compact.length >= 3 && o.plate.endsWith(compact.replace(/\D/g, '')) && /\d{3,}/.test(compact)));
+  const ord = [/ (first|1st|top) /, / (second|2nd|middle) /, / (third|3rd) /, / (fourth|4th) /].findIndex((re) => re.test(n));
+  const byOrd = ord >= 0 ? P.plates[ord] : / last /.test(n) ? P.plates[P.plates.length - 1] : null;
+  const byLook = P.plates.filter((o) => o.vehicle.toLowerCase().split(/\s+/).some((w) => w.length > 2 && n.includes(` ${w} `)));
+  const yes = /\b(yes|yeah|yep|yup|correct|that'?s (it|me|mine|right)|it is|right|sure|uh huh|mine)\b/.test(n) && !/\b(no|nope|not|isn'?t)\b/.test(n);
+  const no = /\b(no|nope|not mine|isn'?t|wrong|neither|none)\b/.test(n);
+  if (byPlate) return P.done(byPlate.plate, t);
+  if (unsure) return P.done(null, t);
+  if (P.stage === 'spell') {
+    if (compact.length >= 4 && /\d/.test(compact)) return P.done(compact, t);
+    if (++P.tries >= 2) return P.done(null, t);
+    return say1('Sorry, I didn’t catch that. Could you spell your plate one letter at a time?');
+  }
+  if (byOrd) return P.done(byOrd.plate, t);
+  if (byLook.length === 1) return P.done(byLook[0].plate, t);
+  if (yes && P.plates.length === 1) return P.done(P.plates[0].plate, t);
+  if (no) {
+    P.stage = 'spell';
+    P.tries = 0;
+    return say1('No problem. What’s your plate number? You can spell it out.');
+  }
+  if (++P.tries >= 2) return P.done(null, t);
+  say1(P.plates.length === 1 ? `Sorry, I didn’t catch that. Is ${plate(P.plates[0].plate)} your car? Just say yes or no.` : 'Sorry, which one is yours? You can say the plate or the color of the car.');
+}
+
+/** Talk or type, chosen on the first page. */
+function renderModes() {
+  const ok = PV.enabled(), mic = PV.micAllowed();
+  const can = ok && mic;
+  if (!can && S.mode === 'voice') S.mode = 'chat';
+  const why = !ok ? 'Voice isn’t set up on this server (AWS_REGION).' : !mic ? 'Your browser only allows the microphone on https or localhost.' : '';
+  const voices = PV.info?.voices || [];
+  const rates = [[0.92, 'Relaxed'], [1, 'Normal'], [1.12, 'Quick']];
+  $('modeBand').innerHTML = `<section class="modes" aria-labelledby="modesTitle">
+    <h2 class="modes-title" id="modesTitle">How do you want to talk to Parky?</h2>
+    <div class="mode-grid">
+      <button class="mode" type="button" data-mode="voice" aria-pressed="${S.mode === 'voice'}" ${can ? '' : 'disabled'}><span class="mode-ic">${icon('mic', 20, 2)}</span><span><b>Talk</b><small>A hands-free voice call, like a real intercom. Parky listens, talks back and tells you what it’s checking.</small>${why ? `<small class="why">${esc(why)}</small>` : ''}</span></button>
+      <button class="mode" type="button" data-mode="chat" aria-pressed="${S.mode === 'chat'}"><span class="mode-ic">${icon('message', 20, 2)}</span><span><b>Type</b><small>A text chat. Read along and see every step Parky takes.</small></span></button>
+    </div>
+    ${S.mode === 'voice' && voices.length ? `<div class="voice-opts">
+      <div class="vo-row"><span class="vo-label">Parky’s voice</span><div class="voices">${voices.map((v) => `<button class="voice-chip" type="button" data-voice="${esc(v.id)}" aria-pressed="${PV.settings.voice === v.id}" title="Play a sample">${icon('play', 13, 2)}${esc(v.label)} <small>${esc(v.note)}</small></button>`).join('')}</div></div>
+      <div class="vo-row"><span class="vo-label">Speed</span><div class="seg">${rates.map(([r, l]) => `<button type="button" data-rate="${r}" aria-pressed="${PV.settings.rate === r}">${l}</button>`).join('')}</div></div>
+    </div>` : ''}
+  </section>`;
+  for (const b of $('modeBand').querySelectorAll('[data-mode]')) b.onclick = () => { S.mode = b.dataset.mode; localStorage.setItem('po-mode', S.mode); renderModes(); };
+  for (const b of $('modeBand').querySelectorAll('[data-voice]')) b.onclick = () => {
+    PV.configure({ voice: b.dataset.voice });
+    PV.hush();
+    PV.speak(`Hi, I’m Parky. I'll have you on your way in no time.`);
+    renderModes();
+  };
+  for (const b of $('modeBand').querySelectorAll('[data-rate]')) b.onclick = () => {
+    PV.configure({ rate: Number(b.dataset.rate) });
+    PV.hush();
+    PV.speak('This is how fast I’ll talk.');
+    renderModes();
+  };
+}
+const voiceReady = PV.init().then(() => {
+  V.ready = PV.enabled() && PV.micAllowed();
+  renderModes();
+  render();
+});
 $('replayTop').onclick = replay;
 
 // ---------------------------------------------------------------- live events
@@ -557,17 +988,21 @@ function handle(e) {
       S.phase = 'chat';
       aiSay(e.plate ? 'Great, thanks! What’s going on?' : 'No problem. What’s going on?');
       break;
-    case 'caller': if (S.phase === 'chat') me(e.text); break;
-    case 'thinking': tl().thinking(); break;
+    case 'caller':
+      if (S.phase === 'chat') me(e.text);
+      S.spoke = true;
+      if (!$('vcAction').querySelector('.control')) $('vcAction').innerHTML = '';
+      break;
+    case 'thinking': tl().thinking(); onThinking(); break;
     case 'thought': S.tl?.thought(e.text); break;
     case 'plan': tl().plan(e.steps || []); break;
-    case 'tool-start': tl().start(e.name, e.args); break;
+    case 'tool-start': tl().start(e.name, e.args); onToolStart(e.name, e.args); break;
     case 'tool': tl().done(e); break;
     case 'tool-skip': tl().skip(e.name, e.reason); break;
     case 'triage': tl().triage(e.useCase, e.reason); break;
     case 'handoff': for (const r of e.reasons || []) tl().handoff(r); break;
     case 'say': queueSay(e.text); break;
-    case 'staff-say': add(`<div class="row them staff"><span class="bot sm" aria-hidden="true">${icon('headset', 15, 2)}</span><div class="stack"><span class="name">${esc(S.staff || 'Team member')} · Staff</span><div class="bubble">${esc(e.text)}</div></div></div>`); break;
+    case 'staff-say': voiceSay(e.text, 'staff'); add(`<div class="row them staff"><span class="bot sm" aria-hidden="true">${icon('headset', 15, 2)}</span><div class="stack"><span class="name">${esc(S.staff || 'Team member')} · Staff</span><div class="bubble">${esc(e.text)}</div></div></div>`); break;
     case 'approval': flushSay(); S.tl?.wait('approval', 'Checking with staff'); approvalControl(e); break;
     case 'approval-done': {
       const c = $(e.id);
@@ -621,9 +1056,11 @@ function handle(e) {
 
 // ---------------------------------------------------------------- boot
 const deep = new URLSearchParams(location.search).get('s');
+const deepMode = new URLSearchParams(location.search).get('m');
+if (deepMode === 'voice' || deepMode === 'chat') S.mode = deepMode;
 loadCatalog().catch(() => PO.setModelStatus(null)).finally(() => { if (!deep) showPicker(); });
 showProof();
-if (deep) prepare(deep);
+if (deep) voiceReady.finally(() => prepare(deep));
 // Join live events only for the call this page started; replays of earlier calls are ignored.
 let live = false;
 const es = new EventSource('/api/events');

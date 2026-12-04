@@ -16,5 +16,9 @@
     "agent:eval": "node src/agent/cli.ts eval",
     "ui": "node src/agent/server.ts",
     "agent:report": "node src/agent/report.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-polly": "^3.1184.0",
+    "@aws-sdk/client-transcribe-streaming": "^3.1184.0"
   }
 }

@@ -17,6 +17,7 @@ import { confirmPlate, plateOptions, type PlateOption } from './plates.ts';
 import { AgentCase, type AgentEvent } from './orchestrator.ts';
 import { catalog, prepareSim, type Prepared } from './simulate.ts';
 import { CARD_OUTCOMES, type CardOutcome } from '../systems/payments.ts';
+import { listenAudio, listenEnd, listenStart, STT_SAMPLE_RATE, synthesize, voiceConfig, VOICES } from './voice.ts';
 
 try {
   process.loadEnvFile(path.resolve(import.meta.dirname, '../../.env'));
@@ -26,6 +27,7 @@ const PORT = Number(process.env.PORT ?? 3000);
 const UI_FILE = path.resolve(import.meta.dirname, 'ui.html');
 const CHAT_FILE = path.resolve(import.meta.dirname, 'chat.html');
 const WEB_DIR = path.resolve(import.meta.dirname, 'web');
+const MAX_STT_BYTES = 10 * 2 * 16000; // one streamed chunk: at most 10 s of 16 kHz 16-bit mono
 
 type UiEvent = AgentEvent | { kind: string; [k: string]: unknown };
 type Mode = 'ai' | 'staff' | 'closed';
@@ -118,6 +120,8 @@ interface NewCall {
   autoOperator?: boolean;
   /** Chat: the user pays at the card reader themselves. */
   customerPays?: boolean;
+  /** The caller talks (speech recognition) and hears replies (text-to-speech). */
+  voice?: boolean;
 }
 
 /**
@@ -159,7 +163,7 @@ function openCall(body: NewCall): Session {
   const caseRef = `CASE-${callId.slice(10)}`;
 
   const agent = new AgentCase(api, {
-    callId, caseRef, interactiveCaller: true, liveStaff: true,
+    callId, caseRef, interactiveCaller: true, liveStaff: true, voice: !!body.voice,
     onEvent: (e) => {
       send(e);
       // An accepted page becomes an escalation card on the staff console.
@@ -377,8 +381,35 @@ const server = http.createServer(async (req, res) => {
       req.on('close', () => clients.delete(res));
       return;
     }
+    if (req.method === 'GET' && p === '/api/voice') {
+      const v = voiceConfig();
+      return json(res, 200, { enabled: v.enabled, sampleRate: STT_SAMPLE_RATE, voice: v.agentVoice, voices: VOICES });
+    }
     if (req.method !== 'POST') return json(res, 404, { error: 'Not found' });
+
+    // Voice (AWS). Live listening: start, stream raw PCM chunks (read before the JSON body), end.
+    if (p.startsWith('/api/voice/') && !voiceConfig().enabled) return json(res, 503, { error: 'Voice is not set up on this server (set AWS_REGION).' });
+    if (p === '/api/voice/listen') return json(res, 200, { id: listenStart() });
+    if (p === '/api/voice/listen/audio') {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const c of req) {
+        size += c.length;
+        if (size > MAX_STT_BYTES) return json(res, 413, { error: 'Audio chunk too large.' });
+        chunks.push(c);
+      }
+      return json(res, 200, listenAudio(String(url.searchParams.get('id')), Buffer.concat(chunks)));
+    }
+    if (p === '/api/voice/listen/end') return json(res, 200, { text: await listenEnd(String(url.searchParams.get('id'))) });
     const body = await readBody(req);
+    if (p === '/api/voice/tts') {
+      const text = String(body.text ?? '').trim();
+      if (!text) return json(res, 400, { error: 'Nothing to say.' });
+      const audio = await synthesize(text, typeof body.voice === 'string' ? body.voice : undefined);
+      res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': audio.length, 'cache-control': 'no-store' });
+      res.end(audio);
+      return;
+    }
 
     if (p === '/api/sim/create') {
       prepared = prepareSim(body.scenarioId ? String(body.scenarioId) : undefined);
@@ -386,10 +417,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/chat/start') {
       const autoOperator = body.autoOperator !== false;
+      const voice = body.voice === true;
       if (body.simId) {
         if (!prepared || prepared.simId !== body.simId) return json(res, 409, { error: 'That simulation is no longer loaded. Start a new one.' });
-        chatStart({ prepared, autoOperator });
-      } else chatStart({ scenarioId: body.scenarioId ? String(body.scenarioId) : undefined, autoOperator });
+        chatStart({ prepared, autoOperator, voice });
+      } else chatStart({ scenarioId: body.scenarioId ? String(body.scenarioId) : undefined, autoOperator, voice });
       return json(res, 200, { ok: true });
     }
     if (p === '/api/start') {
@@ -406,6 +438,11 @@ const server = http.createServer(async (req, res) => {
       if (!s.plateDone) return json(res, 409, { error: 'Confirm your plate first.' });
       callerMessage(s, t);
       return json(res, 200, { ok: true });
+    }
+    if (p === '/api/chat/channel') {
+      // The caller switched between the voice call and the text chat mid-call: the agent writes for that channel.
+      s.agent.o.voice = body.voice === true;
+      return json(res, 200, { ok: true, voice: s.agent.o.voice });
     }
     if (p === '/api/chat/plate') {
       chatPlate(typeof body.plate === 'string' ? body.plate : null);
@@ -443,5 +480,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   const cfg = llmConfig();
-  console.log(`Chat: http://localhost:${PORT}   Staff console: http://localhost:${PORT}/console   (model ${cfg.model}${cfg.local || cfg.apiKey ? '' : ', NO API KEY SET'})`);
+  const v = voiceConfig();
+  console.log(`Chat: http://localhost:${PORT}   Staff console: http://localhost:${PORT}/console   (model ${cfg.model}${cfg.local || cfg.apiKey ? '' : ', NO API KEY SET'}; voice ${v.enabled ? `AWS ${v.region}, Polly ${v.agentVoice}` : 'off, set AWS_REGION'})`);
 });

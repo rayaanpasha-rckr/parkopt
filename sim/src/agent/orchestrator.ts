@@ -88,7 +88,15 @@ export interface CaseOptions extends RunOptions {
   liveStaff?: boolean;
   /** The customer pays at the reader themselves (see ToolEnv.cardReader). */
   cardReader?: CardReader;
+  /** Voice call: the caller hears replies via text-to-speech and answers by speaking (see VOICE_CHANNEL). */
+  voice?: boolean;
 }
+
+/** Added to the case state on voice calls, so replies are written to be heard, not read. */
+export const VOICE_CHANNEL = `CHANNEL: VOICE CALL. The caller HEARS your messages (text-to-speech) and answers by SPEAKING (speech recognition, which can mishear words, plates and numbers).
+Write for the ear: sound like a friendly, calm person at the intercom. One or two short sentences per message, contractions, plain everyday words.
+No lists, bullets, symbols, abbreviations or ids. Say amounts the way people say them ("twelve fifty"), times as "five thirty". Read plates letter by letter ("A B C, 1 2 3 4").
+One question at a time. If what the caller said is unclear or a spoken plate or number doesn't match the records, read it back and ask them to confirm.`;
 
 // ---------------------------------------------------------------- static system prompt (cacheable)
 
@@ -304,6 +312,7 @@ export class AgentCase {
     const log = this.lines.map((l, i) => (i < n - 6 && l.length > 260 ? l.slice(0, 260) + '...' : l.length > 1400 ? l.slice(0, 1400) + '...' : l));
     return [
       `NOW ${now.local.slice(11, 19)} ${this.api.w.meta.businessDate} | ${this.o.caseRef} call=${env.ctx.callId} station=${env.ctx.stationId} configuredLane=${env.ctx.laneId}`,
+      ...(this.o.voice ? [VOICE_CHANNEL] : []),
       `VEHICLE: ${plateLine(plate)}`,
       `LANE TXN: ${cur ? `current transaction at ${env.ctx.laneId} is session ${cur.sessionId} (since ${cur.since})` : `no session linked to the vehicle at ${env.ctx.laneId} yet`}`,
       `WORKFLOW: ${this.useCase === '?' ? 'not set' : `${this.useCase} SOP ${JSON.stringify(sop)}`}`,
