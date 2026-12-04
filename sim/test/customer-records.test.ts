@@ -174,3 +174,21 @@ test('UC04 missed exit: reset needs a manager; after it, the entry opens on oper
     assert.deepEqual(env.log.map((a) => a.gate), ['APPROVED:TEST-MANAGER', 'APPROVED:TEST-OPERATOR']);
   }
 });
+
+test('Simulator "I lost my ticket" (plate match): every random seed gives Parky a verifiable entry, never a handoff case', async () => {
+  const { prepareSim } = await import('../src/agent/simulate.ts');
+  for (let i = 0; i < 200; i++) {
+    const p = prepareSim('UC01-lost-ticket-plate-match');
+    const refs = p.expected.truthRefs as Record<string, string>;
+    const api = new SimDesignaApi(createSim(structuredClone(p.world), 'test'));
+    api.setNow(p.expected.trigger.at.ms + 2 * SEC);
+    const plate = p.brief.driver?.plate;
+    assert.ok(plate, `seed ${p.seed}: the driver has no plate`);
+    const d = api.findCustomerRecords({ plate }).data;
+    const active = d.sessions.filter((s) => s.status !== 'CLOSED');
+    assert.deepEqual(active.map((s) => [s.sessionId, s.matchedBy, s.lprEntryReadId]), [[refs.sessionId, 'PLATE_EXACT', refs.entryReadId]], `seed ${p.seed}`);
+    const exit = d.lprReads.find((r) => r.readId === refs.exitReadId);
+    assert.ok(exit && exit.confidence >= 0.85 && exit.plate === plate, `seed ${p.seed}: exit read not usable`);
+    assert.deepEqual(d.signals, [], `seed ${p.seed}: ${d.signals.join(' / ')}`);
+  }
+});

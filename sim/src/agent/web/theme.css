@@ -86,12 +86,10 @@ h1, h2, h3, p { margin: 0; }
 .tab { display: flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 500; font-size: 14px; transition: color .12s, background-color .12s; }
 .tab:hover { color: var(--ink); }
 .tab[aria-current="page"] { color: var(--ink); background: var(--glass); box-shadow: var(--glass-shadow); }
-.nav-end { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-.model { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
-.model .mono { color: var(--ink-2); }
+.nav-end { margin-left: auto; }
 @media (max-width: 640px) {
   .nav { gap: 10px; padding: 0 12px; --nav-h: 64px; }
-  .brand-name, .model .label { display: none; }
+  .brand-name { display: none; }
   .brand { padding-right: 7px; }
   .tab { padding: 0 12px; }
 }
@@ -204,7 +202,9 @@ h1, h2, h3, p { margin: 0; }
 .act-list { list-style: none; margin: 0; padding: 4px 14px 12px; display: none; flex-direction: column; border-top: 1px solid var(--line); }
 .activity.open .act-list { display: flex; }
 .step { display: grid; grid-template-columns: 18px 1fr auto; gap: 4px 10px; align-items: start; padding: 7px 0; font-size: 13px; position: relative; }
-.step + .step::before { content: ""; position: absolute; left: 8.5px; top: -6px; height: 10px; width: 1px; background: var(--line-2); }
+/* one continuous rail from each step's icon down to the next (steps vary in height) */
+.step:not(:last-child)::before { content: ""; position: absolute; left: 8.5px; top: 28px; bottom: -6px; width: 1px; background: var(--line-2); }
+.step.done:not(:last-child)::before { background: var(--ok-line); }
 .step .st { width: 18px; height: 18px; display: grid; place-items: center; margin-top: 1px; border-radius: 50%; }
 .step .st .spinner { width: 14px; height: 14px; border-width: 2px; }
 .step .lbl { color: var(--ink); min-width: 0; display: flex; align-items: center; gap: 8px; }

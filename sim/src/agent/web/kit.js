@@ -121,13 +121,10 @@
     el.className = 'nav';
     el.innerHTML = `
       <a class="brand" href="/" translate="no"><span class="brand-mark" aria-hidden="true">${spark(18)}</span><span class="brand-name">ParkOptimal</span></a>
-      <nav class="tabs" aria-label="Sections">
+      <nav class="tabs nav-end" aria-label="Sections">
         <a class="tab" href="/" ${active === 'sim' ? 'aria-current="page"' : ''}>Simulator</a>
         <a class="tab" href="/console" ${active === 'ops' ? 'aria-current="page"' : ''}>Operations</a>
-      </nav>
-      <div class="nav-end">
-        <span class="model" id="modelStatus"><span class="dot"></span><span class="label">Connecting…</span></span>
-      </div>`;
+      </nav>`;
   }
 
   function setModelStatus(info) {

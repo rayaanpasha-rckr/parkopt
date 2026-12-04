@@ -12,16 +12,17 @@
 <link rel="stylesheet" href="/web/theme.css">
 <script src="/web/kit.js"></script>
 <style>
-body { height: 100%; }
-.workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 320px minmax(360px, 1fr) minmax(420px, 1.1fr); }
-.col { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); background: #08080a; }
+html, body { height: 100%; overflow: hidden; }
+/* One fixed-height row: each column scrolls on its own, so the composer stays pinned at the bottom. */
+.workspace { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: 320px minmax(360px, 1fr) minmax(420px, 1.1fr); grid-template-rows: minmax(0, 1fr); }
+.col { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; border-right: 1px solid var(--line); background: #08080a; }
 .col:last-child { border-right: 0; }
 .col.mid { background: var(--bg); }
 .col-head { display: flex; align-items: center; gap: 10px; padding: 0 20px; height: 60px; border-bottom: 1px solid var(--line); flex: none; background: transparent; }
 .col-head h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .col-head .sub { color: var(--muted); font-size: 12.5px; }
 .col-head .end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.col-body { flex: 1; overflow-y: auto; min-height: 0; }
+.col-body { flex: 1; overflow-y: auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .block { padding: 18px 20px; border-bottom: 1px solid var(--line); }
 .block:last-child { border-bottom: 0; }
 .block h3 { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
@@ -37,7 +38,8 @@ body { height: 100%; }
 .call-status.ok .ic { background: var(--ok-soft); color: var(--ok); }
 .form { display: flex; flex-direction: column; gap: 14px; }
 .form .help { font-size: 12.5px; color: var(--muted); }
-details.setup > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+details.setup > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-radius: var(--r-sm); }
+details.setup > summary:hover { color: var(--ink-2); }
 details.setup > summary::-webkit-details-marker { display: none; }
 details.setup > summary .i { transition: transform .15s; margin-left: auto; }
 details.setup[open] > summary .i { transform: rotate(90deg); }
@@ -49,13 +51,13 @@ details.setup[open] > summary { margin-bottom: 14px; }
 .convo .row.them { padding-right: 6%; }
 .convo .row.me-row { padding-left: 8%; }
 .who-tag { color: var(--muted); font-weight: 400; }
-.composer-shell { padding: 4px 16px 18px; flex: none; background: var(--bg); }
+.composer-shell { padding: 4px 16px 18px; flex: none; background: var(--bg); position: relative; z-index: 1; }
 .composer { display: flex; gap: 8px; align-items: center; height: 56px; background: #111113; border: 1px solid var(--glass-line); border-radius: 999px; padding: 0 6px 0 20px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .05); transition: border-color .12s; }
 .composer:focus-within { border-color: rgb(255 255 255 / .22); }
 .composer input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 44px; font-size: 15px; color: var(--ink); }
 .composer input:disabled { cursor: not-allowed; }
 .composer .btn { width: 44px; height: 44px; padding: 0; flex: none; }
-.composer-note { font-size: 12.5px; color: var(--muted); padding: 10px 20px 6px; display: flex; align-items: center; gap: 8px; background: var(--bg); min-height: 30px; }
+.composer-note { flex: none; font-size: 12.5px; color: var(--muted); padding: 10px 20px 6px; display: flex; align-items: center; gap: 8px; background: var(--bg); min-height: 30px; border-top: 1px solid var(--line); }
 
 /* supervision */
 .queue { display: flex; flex-direction: column; gap: 10px; }
@@ -73,17 +75,21 @@ details.setup[open] > summary { margin-bottom: 14px; }
 .staff-controls .row { display: flex; gap: 8px; }
 .staff-controls .row .input { flex: 1; }
 .outcomes { display: flex; flex-wrap: wrap; gap: 6px; }
-.activity.ops { max-width: none; border: 0; border-radius: 0; box-shadow: none; }
+.activity.ops { max-width: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: visible; }
+.activity.ops + .activity.ops { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .activity.ops .act-head { padding: 0 0 10px; }
 .activity.ops .act-list { border-top: 0; padding: 0; }
 .idle { color: var(--muted); font-size: 13px; }
+.select-sm { height: 32px; width: auto; max-width: 220px; font-size: 12.5px; border-radius: 999px; padding-left: 12px; }
 
 @media (max-width: 1200px) {
-  body { height: auto; }
-  .workspace { grid-template-columns: 1fr; }
-  .col { border-right: 0; border-bottom: 1px solid var(--line); }
+  html, body { height: auto; overflow: visible; }
+  .workspace { grid-template-columns: 1fr; grid-template-rows: none; overflow: visible; }
+  .col { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
   .col-body { max-height: none; overflow: visible; }
-  .col.mid .col-body { max-height: 70vh; overflow-y: auto; }
+  /* the conversation keeps a fixed height so its composer stays at the bottom of the panel */
+  .col.mid { height: min(78vh, 720px); overflow: hidden; }
+  .col.mid .col-body { overflow-y: auto; }
 }
 </style>
 </head>
@@ -92,7 +98,7 @@ details.setup[open] > summary { margin-bottom: 14px; }
 <header id="nav"></header>
 <main id="main" class="workspace">
   <!-- 1. the call -->
-  <section class="stack" aria-labelledby="callHead">
+  <section class="col" aria-labelledby="callHead">
     <div class="col-head"><h2 id="callHead">Call</h2><span class="end"><span class="sub num" id="siteClock" title="Site time"></span></span></div>
     <div class="col-body">
       <div class="block"><div class="call-status" id="callStatus"></div></div>
@@ -126,9 +132,9 @@ details.setup[open] > summary { margin-bottom: 14px; }
   </section>
 
   <!-- 3. supervision -->
-  <section class="stack" aria-labelledby="opsHead">
+  <section class="col" aria-labelledby="opsHead">
     <div class="col-head"><h2 id="opsHead">Supervision</h2>
-      <span class="end"><label class="sub" for="actingAs">Acting as</label><select class="select" id="actingAs" style="height:30px;width:auto;max-width:220px;font-size:12.5px"></select></span></div>
+      <span class="end"><label class="sub" for="actingAs">Acting as</label><select class="select select-sm" id="actingAs"></select></span></div>
     <div class="col-body" id="opsScroll">
       <div class="block" id="needsBlock" hidden><h3>Needs you <span class="count" id="needsCount"></span></h3><div class="queue" id="queue"></div></div>
       <div class="block" id="staffBlock" hidden>

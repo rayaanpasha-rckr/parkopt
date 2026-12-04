@@ -57,7 +57,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .prep p { color: var(--muted); margin-top: 6px; }
 .prep-steps { list-style: none; margin: 0; padding: 18px 22px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; background: #0d0d0f; border: 1px solid var(--line); border-radius: var(--r-lg); }
 .prep-steps .step { padding: 8px 0; font-size: 14.5px; }
-.prep-steps .step + .step::before { display: none; }
+.prep-steps .step::before { display: none; }
 
 /* ---------------- session */
 .session { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -93,19 +93,31 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .act-head .title { font-weight: 700; }
 .step { font-size: 13.5px; }
 
-.plates { display: flex; flex-wrap: wrap; gap: 10px; }
-.plate-choice { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 18px; border-radius: 16px; border: 1.5px solid var(--line-2); background: var(--surface); min-width: 150px; transition: border-color .12s, transform .12s, box-shadow .12s; }
-.plate-choice:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--soft-shadow); }
-.plate-choice .plate-tag { font-size: 17px; }
-.plate-choice small { color: var(--muted); font-size: 13px; text-transform: capitalize; }
-.plate-more { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.plate-form { display: flex; gap: 8px; }
-.plate-form .input { max-width: 200px; font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 0 16px; height: 40px; }
-.plate-form .btn { height: 40px; }
-.chip-btn { border: 1.5px solid var(--accent-line); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 700; transition: background-color .12s, border-color .12s; }
-.chip-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
-.chip-btn.quiet { border-color: var(--line-2); color: var(--ink-2); }
-.chip-btn.quiet:hover { background: var(--sunken); border-color: var(--ink-2); }
+/* plate confirmation: a real-looking plate, then one clear yes / no */
+.plate-ask { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 420px; animation: pop .22s ease-out; }
+.plate-card { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; border: 1px solid var(--glass-line); background: #0f0f11; }
+.plate-real { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 156px; padding: 7px 14px 6px; border-radius: 10px; background: linear-gradient(180deg, #fafafa, #e4e4e7); color: #0b0b0d; border: 2px solid #a1a1aa; box-shadow: inset 0 0 0 2px #fafafa, inset 0 0 0 3px #3f3f46, 0 6px 18px rgb(0 0 0 / .45); flex: none; }
+.plate-real .pn { font: 700 24px/1.1 var(--mono); letter-spacing: .12em; white-space: nowrap; }
+.plate-real .pl { font: 600 9px/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: #52525b; margin-bottom: 3px; }
+.plate-veh { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plate-veh b { font-weight: 600; font-size: 15px; text-transform: capitalize; }
+.plate-veh small { color: var(--muted); font-size: 12.5px; }
+.plates { display: flex; flex-direction: column; gap: 8px; }
+.plate-choice { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 16px 12px 12px; border-radius: 18px; border: 1px solid var(--glass-line); background: #0f0f11; color: var(--ink); text-align: left; transition: border-color .12s, background-color .12s; }
+.plate-choice:hover { border-color: var(--accent-line); background: #141416; }
+.plate-choice .plate-real { min-width: 132px; }
+.plate-choice .plate-real .pn { font-size: 19px; }
+.plate-choice .pick { margin-left: auto; color: var(--accent); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.yn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.yn.one { grid-template-columns: 1fr; }
+.yn .btn { height: 48px; font-size: 15px; }
+.plate-form { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid var(--glass-line); background: #0f0f11; }
+.plate-form label { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+.plate-form .row-in { display: flex; gap: 8px; }
+.plate-form .input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 17px; letter-spacing: .12em; text-transform: uppercase; border-radius: 999px; padding: 0 18px; height: 46px; }
+.plate-form .btn { height: 46px; }
+.plate-form .link-btn { align-self: flex-start; padding-left: 2px; }
+@media (max-width: 480px) { .plate-card { flex-direction: column; align-items: flex-start; } }
 
 /* things the user does outside the conversation (paying, approving as staff) */
 .control { border-radius: 18px; border: 1.5px dashed var(--accent-line); background: var(--surface); padding: 16px; max-width: 100%; width: 460px; align-self: center; }
@@ -123,10 +135,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 .composer-wrap { background: var(--bg); padding: 4px 24px max(16px, env(safe-area-inset-bottom)); }
 .composer-inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-.quick { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
-.quick:empty { display: none; }
-.quick .chip-btn { flex: none; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.quick-label { font-size: 12px; font-weight: 700; color: var(--muted); align-self: center; flex: none; }
 .composer { display: flex; gap: 8px; align-items: center; background: var(--surface); border: 1.5px solid var(--line-2); border-radius: 999px; padding: 5px 5px 5px 20px; box-shadow: var(--soft-shadow); transition: border-color .12s; }
 .composer:focus-within { border-color: var(--accent); }
 .composer input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 40px; font-size: 15px; }
@@ -213,17 +221,15 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         <section class="st-hero" id="hero">
           <canvas class="sphere" id="sphere" aria-hidden="true"></canvas>
           <p class="st-hi">Hi, I’m Parky!</p>
-          <h1 class="st-ask">How can I help you today?</h1>
+          <h1 class="st-ask">Don’t worry, we’ve got you.</h1>
           <p class="st-car" id="carChip" hidden></p>
         </section>
         <div class="thread" id="thread"></div>
       </div>
       <div class="composer-wrap" id="composerWrap" hidden>
         <div class="composer-inner">
-          <div class="quick" id="quick" aria-label="Things you can say"></div>
           <div class="st-bar">
             <form class="composer" id="composer" autocomplete="off">
-              <button class="bar-btn" id="plusBtn" type="button" aria-label="Show suggestions" aria-pressed="true"></button>
               <label class="sr-only" for="msg">Message Parky</label>
               <input id="msg" placeholder="Message…" enterkeyhint="send">
               <button class="bar-icon" id="cfToggle" type="button" aria-label="Show what Parky is doing" aria-controls="caseFilePane" aria-expanded="false"></button>
@@ -270,7 +276,6 @@ $('newTop').innerHTML = `${icon('plus', 16, 2)}Pick another situation`;
 $('menuCase').innerHTML = `${icon('activity', 16, 2)}What Parky is doing`;
 $('menuOps').innerHTML = `${icon('headset', 16, 2)}Operations console`;
 $('menuBtn').innerHTML = icon('menu', 20, 2);
-$('plusBtn').innerHTML = icon('plus', 20, 2);
 $('cfToggle').innerHTML = icon('activity', 20, 2);
 $('callBack').innerHTML = icon('arrowLeft', 20, 2);
 $('callMore').innerHTML = icon('moreV', 20, 2);
@@ -425,7 +430,6 @@ async function prepare(scenarioId) {
   mark(4, `${b.place.laneName} · ${clock(b.place.time)}`);
   await pause(260);
   S.brief = b;
-  S.used = new Set();
   enter();
 }
 
@@ -449,11 +453,10 @@ function enter() {
   $('carChip').title = 'The car you’re driving in this simulation';
   $('menuCar').hidden = !b.driver;
   if (b.driver) $('menuCar').innerHTML = `${icon('car', 14, 2)}You’re driving: ${esc(plate(b.driver.plate))} · ${esc(b.driver.vehicle)}`;
-  S.spoke = false; S.chips = null;
+  S.spoke = false;
   $('vcAction').innerHTML = '';
   openCaseFile(false);
   V.callStart = Date.now();
-  renderQuick();
   render();
   api('/api/chat/start', { simId: b.simId, voice: voiceMode() }).catch((e) => {
     pillEvent('alert', `Couldn’t connect: ${e.message}`);
@@ -461,21 +464,6 @@ function enter() {
     resultBlock();
     render();
   });
-}
-
-/** Suggested lines from the scenario script, one tap to put in the message box. */
-const chipIcon = (t) => /ticket/i.test(t) ? 'ticket' : /card|pay|paid|charge|reader/i.test(t) ? 'card' : /plate|camera/i.test(t) ? 'camera' : /monthly|pass|permit|renew/i.test(t) ? 'idCard' : /person|human|someone|manager/i.test(t) ? 'headset' : /gate|barrier|exit|out/i.test(t) ? 'gate' : 'message';
-function renderQuick() {
-  const b = S.brief;
-  const lines = [b.opening, ...b.details, 'I’d like to talk to a real person'].filter((t) => !S.used.has(t));
-  const chip = (t) => `<button class="s-chip" type="button" title="${esc(t)}"><span class="ic">${icon(chipIcon(t), 16, 2)}</span><span>${esc(t)}</span></button>`;
-  const rows = [lines.filter((_, i) => i % 2 === 0), lines.filter((_, i) => i % 2 === 1)].filter((r) => r.length);
-  $('quick').innerHTML = rows.map((r) => `<div class="quick-row">${r.map(chip).join('')}</div>`).join('');
-  for (const btn of $('quick').querySelectorAll('button')) btn.onclick = () => {
-    // Voice call, not typing: say the line as if spoken. Otherwise put it in the message box.
-    if (voiceMode() && !V.typing) { if (S.phase === 'chat' && canTalk()) { PV.cancel(); say(btn.title); } return; }
-    $('msg').value = btn.title; $('msg').focus();
-  };
 }
 
 function statusText() {
@@ -505,16 +493,12 @@ function render() {
   $('msg').disabled = blocked;
   renderSend();
   $('hero').classList.toggle('compact', S.phase === 'chat' || !!S.spoke); // the big greeting steps back once the chat is going
-  const chipsOpen = S.chips ?? !S.spoke;
-  $('plusBtn').setAttribute('aria-pressed', String(chipsOpen));
-  $('plusBtn').setAttribute('aria-label', chipsOpen ? 'Hide suggestions' : 'Show suggestions');
   $('soundBtn').hidden = !PV.enabled();
   $('soundBtn').innerHTML = icon(V.readAloud ? 'volume' : 'volumeOff', 20, 2);
   $('soundBtn').setAttribute('aria-pressed', String(V.readAloud));
   $('soundBtn').setAttribute('aria-label', V.readAloud ? 'Stop reading replies aloud' : 'Read Parky’s replies aloud');
   $('msg').placeholder = S.staff ? `Reply to ${S.staff}…` : S.waiting ? 'Type your answer…' : S.lastAi ? 'Reply to Parky…' : 'Tell Parky what’s wrong…';
   $('composerNote').innerHTML = blocked && !vm ? '<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>Parky is working on it. You can reply in a moment.' : '';
-  $('quick').hidden = blocked || !!S.outcome || !chipsOpen;
   if (vm) {
     if ((S.ended || S.outcome) && PV.listening) PV.cancel();
     renderVoice();
@@ -604,38 +588,46 @@ function askPlate(options) {
   const q = !plates.length ? 'Hi! I couldn’t read a plate at this lane. What’s your plate number?'
     : plates.length === 1 ? 'Hi! Need a hand? Is this your car?' : 'Hi! Need a hand? I can see a few cars here. Which one is yours?';
   // Voice call: Parky reads the cars out loud and the caller answers by voice (the buttons still work).
-  const box = aiSay(q, `<div class="plates">${plates.map((o) => `<button class="plate-choice" type="button" data-p="${esc(o.plate)}"><span class="plate-tag">${esc(plate(o.plate))}</span><small>${esc(o.vehicle)}</small></button>`).join('')}</div>
-    <div class="plate-more">${plates.length ? `<button class="chip-btn quiet" type="button" data-a="type">${plates.length === 1 ? 'That’s not mine' : 'Mine isn’t here'}</button>` : ''}<button class="chip-btn quiet" type="button" data-a="unsure">I’m not sure</button></div>`, plateQuestion(plates));
-  let col = box.querySelector('.stack');
+  const realPlate = (p) => `<span class="plate-real" aria-hidden="true"><span class="pl">Plate</span><span class="pn">${esc(plate(p))}</span></span>`;
+  const one = plates.length === 1 ? plates[0] : null;
+  // One car: show it and ask a plain yes / no. Several: tap yours, or say none of them is.
+  const body = one
+    ? `<div class="plate-card">${realPlate(one.plate)}<div class="plate-veh"><b>${esc(one.vehicle)}</b><small>Seen by the camera at this lane</small></div></div>
+       <div class="yn"><button class="btn btn-primary" type="button" data-p="${esc(one.plate)}">${icon('check', 16, 2)}Yes, that’s my car</button><button class="btn btn-secondary" type="button" data-a="no">${icon('x', 16, 2)}No, it isn’t</button></div>`
+    : plates.length
+      ? `<div class="plates">${plates.map((o) => `<button class="plate-choice" type="button" data-p="${esc(o.plate)}" aria-label="${esc(`${plate(o.plate)}, ${o.vehicle}`)}">${realPlate(o.plate)}<span class="plate-veh"><b>${esc(o.vehicle)}</b></span><span class="pick">This is mine</span></button>`).join('')}</div>
+         <div class="yn one"><button class="btn btn-secondary" type="button" data-a="no">None of these is my car</button></div>`
+      : '';
+  const box = aiSay(q, `<div class="plate-ask">${body}</div>`, plateQuestion(plates));
+  let col = box.querySelector('.plate-ask');
   if (voiceMode()) {
     // the choices sit on the call screen; the question stays in the transcript
-    const extra = [...col.querySelectorAll('.plates, .plate-more')];
-    $('vcAction').innerHTML = '<div class="stack"></div>';
-    col = $('vcAction').firstElementChild;
-    for (const x of extra) col.appendChild(x);
+    $('vcAction').innerHTML = '';
+    $('vcAction').appendChild(col);
   }
   const done = (answer, label) => {
     if (col.dataset.done) return; // answered already (button or voice)
     col.dataset.done = '1';
     V.plate = null;
     if (PV.listening) PV.cancel();
-    col.querySelector('.plates')?.remove(); col.querySelector('.plate-more')?.remove(); col.querySelector('.plate-form')?.remove();
+    col.remove();
     me(label);
     api('/api/chat/plate', { plate: answer }).catch((e) => toast(e.message));
   };
-  for (const b of col.querySelectorAll('[data-p]')) b.onclick = () => done(b.dataset.p, plates.length === 1 ? `Yes, that’s my car (${plate(b.dataset.p)})` : `That one, ${plate(b.dataset.p)}`);
+  for (const b of col.querySelectorAll('[data-p]')) b.onclick = () => done(b.dataset.p, one ? `Yes, that’s my car (${plate(b.dataset.p)})` : `That one, ${plate(b.dataset.p)}`);
+  /** "No": the choices give way to a box for the caller's own plate, with a way out if they don't know it. */
   const typeIt = () => {
     if (col.querySelector('.plate-form')) return;
-    col.insertAdjacentHTML('beforeend', '<form class="plate-form"><label class="sr-only" for="plateIn">Your plate number</label><input class="input" id="plateIn" placeholder="ABC 1234" maxlength="10" autocomplete="off" spellcheck="false"><button class="btn btn-primary">Confirm</button></form>');
+    col.innerHTML = `<form class="plate-form"><label for="plateIn">What’s your plate number?</label><div class="row-in"><input class="input" id="plateIn" placeholder="ABC 1234" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-primary">Confirm</button></div><button class="link-btn" type="button" data-a="unsure">I don’t know my plate</button></form>`;
     const f = col.querySelector('.plate-form');
     if (!voiceMode()) f.querySelector('input').focus();
-    f.onsubmit = (ev) => { ev.preventDefault(); const v = f.querySelector('input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v) done(v, plate(v)); };
+    f.onsubmit = (ev) => { ev.preventDefault(); const v = f.querySelector('input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v) done(v, plate(v)); else f.querySelector('input').focus(); };
+    f.querySelector('[data-a="unsure"]').onclick = () => done(null, 'I don’t know my plate');
     scrollDown();
   };
-  col.querySelector('[data-a="type"]')?.addEventListener('click', typeIt);
-  col.querySelector('[data-a="unsure"]').onclick = () => done(null, 'I’m not sure');
+  col.querySelector('[data-a="no"]')?.addEventListener('click', typeIt);
   if (!plates.length) typeIt();
-  V.plate = { plates, stage: plates.length ? 'pick' : 'spell', tries: 0, done: (answer, said) => done(answer, said) };
+  V.plate = { plates, stage: plates.length ? 'pick' : 'spell', tries: 0, done: (answer, said) => done(answer, said), typeIt };
 }
 
 // ---------------------------------------------------------------- simulator controls
@@ -697,7 +689,6 @@ $('composer').addEventListener('submit', (ev) => {
   say(t);
 });
 async function say(t) {
-  if ([S.brief.opening, ...S.brief.details].includes(t)) { S.used.add(t); renderQuick(); }
   S.busy = !S.staff; render();
   try { await api('/api/say', { text: t }); } catch (e) { S.busy = false; toast(e.message); render(); }
 }
@@ -827,7 +818,6 @@ function endVoice() {
 $('vEnd').onclick = endVoice;
 $('callBack').onclick = endVoice;
 $('callMore').onclick = () => openCaseFile(true);
-$('plusBtn').onclick = () => { S.chips = !(S.chips ?? !S.spoke); render(); };
 $('soundBtn').onclick = () => { V.readAloud = !V.readAloud; if (!V.readAloud) PV.hush(); render(); };
 /** The round button by the message box: mic (voice call) when empty, send arrow when there's text. */
 function renderSend() {
@@ -929,6 +919,7 @@ function plateAnswer(t) {
   if (no) {
     P.stage = 'spell';
     P.tries = 0;
+    P.typeIt?.(); // the choices on screen switch to the plate box too
     return say1('No problem. What’s your plate number? You can spell it out.');
   }
   if (++P.tries >= 2) return P.done(null, t);
