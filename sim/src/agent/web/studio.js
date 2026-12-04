@@ -19,7 +19,7 @@
   }
 
   // Colour ramp over the sphere/waves: violet -> magenta -> hot pink -> orange.
-  const STOPS = [[0, [92, 70, 255]], [0.35, [196, 52, 255]], [0.6, [255, 46, 190]], [0.82, [255, 70, 90]], [1, [255, 160, 60]]];
+  const STOPS = [[0, [10, 30, 110]], [0.35, [0, 70, 180]], [0.6, [0, 100, 220]], [0.82, [70, 150, 255]], [1, [180, 215, 255]]];
   function ramp(t) {
     t = Math.max(0, Math.min(1, t));
     for (let i = 1; i < STOPS.length; i++) {
@@ -51,7 +51,7 @@
     ctx.globalCompositeOperation = 'lighter';
     // soft inner glow
     const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25);
-    g.addColorStop(0, 'rgba(120,20,110,0.22)');
+    g.addColorStop(0, 'rgba(0,60,140,0.22)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
@@ -86,11 +86,11 @@
     ctx.globalCompositeOperation = 'lighter';
     const cy = h * 0.5;
     const grad = ctx.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, 'rgba(190,205,255,0.55)');
-    grad.addColorStop(0.3, 'rgba(235,225,255,0.7)');
-    grad.addColorStop(0.55, 'rgba(255,90,215,0.85)');
-    grad.addColorStop(0.8, 'rgba(200,70,255,0.8)');
-    grad.addColorStop(1, 'rgba(150,120,255,0.5)');
+    grad.addColorStop(0, 'rgba(190,215,255,0.55)');
+    grad.addColorStop(0.3, 'rgba(230,240,255,0.7)');
+    grad.addColorStop(0.55, 'rgba(0,100,220,0.85)');
+    grad.addColorStop(0.8, 'rgba(60,140,255,0.8)');
+    grad.addColorStop(1, 'rgba(120,180,255,0.5)');
     ctx.strokeStyle = grad;
     ctx.lineWidth = 1;
     const amp = h * (0.12 + energy * 0.3);

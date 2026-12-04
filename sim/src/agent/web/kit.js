@@ -113,7 +113,7 @@
   document.documentElement.dataset.theme = 'dark';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#000000');
   /** Parky's four-point star, the brand mark. */
-  const spark = (s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spg${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ad9"/><stop offset=".55" stop-color="#e9218f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><path fill="url(#spg${s})" d="M12 1c.6 5.6 3.4 8.4 11 11-7.6 2.6-10.4 5.4-11 11-.6-5.6-3.4-8.4-11-11 7.6-2.6 10.4-5.4 11-11Z"/></svg>`;
+  const spark = (s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spg${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc8ff"/><stop offset=".55" stop-color="#2f86f0"/><stop offset="1" stop-color="#0064dc"/></linearGradient></defs><path fill="url(#spg${s})" d="M12 1c.6 5.6 3.4 8.4 11 11-7.6 2.6-10.4 5.4-11 11-.6-5.6-3.4-8.4-11-11 7.6-2.6 10.4-5.4 11-11Z"/></svg>`;
 
   /** Renders the shared top bar into #nav. active: 'sim' | 'ops'. */
   function mountNav(active) {
