@@ -29,33 +29,26 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .hello .btn { margin-top: 24px; }
 .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 820px) { .groups { grid-template-columns: 1fr; } .page { padding: 16px 16px 48px; } }
-.group { background: #0d0d0f; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 10px 10px; }
+.group { background: var(--field); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 10px 10px; }
 .group-head { display: flex; align-items: center; gap: 12px; padding: 0 10px 6px; }
 .group-ic { width: 42px; height: 42px; border-radius: 50%; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); color: var(--ink); display: grid; place-items: center; flex: none; }
 .group-head h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .group-head p { color: var(--muted); font-size: 13px; }
 .options { list-style: none; margin: 8px 0 0; padding: 0; }
 .option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 14px; background: none; text-align: left; color: var(--ink-2); font-size: 14.5px; transition: background-color .12s, color .12s; }
-.option:hover { background: rgb(255 255 255 / .05); color: var(--ink); }
+.option:hover { background: var(--sheen); color: var(--ink); }
 .option span { flex: 1; min-width: 0; }
 .option .i { color: var(--faint); transition: transform .12s, color .12s; }
 .option:hover .i { color: var(--accent); transform: translateX(2px); }
 .picker-error { margin-bottom: 20px; }
 
-/* lab results strip (from reports/proof-report.md) */
-.proof { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 8px; }
-.proof div { background: #0d0d0f; padding: 16px 18px; display: flex; flex-direction: column-reverse; gap: 4px; }
-.proof dt { font-size: 12.5px; color: var(--muted); }
-.proof dd { margin: 0; font: 500 26px/1.1 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.proof-note { font-size: 12px; color: var(--muted); margin-bottom: 32px; text-align: center; }
-@media (max-width: 820px) { .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------------- preparing */
 .prep { width: 100%; max-width: 480px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
 .prep .hello-sphere { width: 220px; }
 .prep h1 { font-size: 30px; font-weight: 500; letter-spacing: -.02em; }
 .prep p { color: var(--muted); margin-top: 6px; }
-.prep-steps { list-style: none; margin: 0; padding: 18px 22px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; background: #0d0d0f; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.prep-steps { list-style: none; margin: 0; padding: 18px 22px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--field); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .prep-steps .step { padding: 8px 0; font-size: 14.5px; }
 .prep-steps .step::before { display: none; }
 
@@ -95,7 +88,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 
 /* plate confirmation: a real-looking plate, then one clear yes / no */
 .plate-ask { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 420px; animation: pop .22s ease-out; }
-.plate-card { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; border: 1px solid var(--glass-line); background: #0f0f11; }
+.plate-card { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; border: 1px solid var(--glass-line); background: var(--panel); }
 .plate-real { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 156px; padding: 7px 14px 6px; border-radius: 10px; background: linear-gradient(180deg, #fafafa, #e4e4e7); color: #0b0b0d; border: 2px solid #a1a1aa; box-shadow: inset 0 0 0 2px #fafafa, inset 0 0 0 3px #3f3f46, 0 6px 18px rgb(0 0 0 / .45); flex: none; }
 .plate-real .pn { font: 700 24px/1.1 var(--mono); letter-spacing: .12em; white-space: nowrap; }
 .plate-real .pl { font: 600 9px/1 var(--font); letter-spacing: .18em; text-transform: uppercase; color: #52525b; margin-bottom: 3px; }
@@ -103,15 +96,15 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .plate-veh b { font-weight: 600; font-size: 15px; text-transform: capitalize; }
 .plate-veh small { color: var(--muted); font-size: 12.5px; }
 .plates { display: flex; flex-direction: column; gap: 8px; }
-.plate-choice { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 16px 12px 12px; border-radius: 18px; border: 1px solid var(--glass-line); background: #0f0f11; color: var(--ink); text-align: left; transition: border-color .12s, background-color .12s; }
-.plate-choice:hover { border-color: var(--accent-line); background: #141416; }
+.plate-choice { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 16px 12px 12px; border-radius: 18px; border: 1px solid var(--glass-line); background: var(--panel); color: var(--ink); text-align: left; transition: border-color .12s, background-color .12s; }
+.plate-choice:hover { border-color: var(--accent-line); background: var(--panel-2); }
 .plate-choice .plate-real { min-width: 132px; }
 .plate-choice .plate-real .pn { font-size: 19px; }
 .plate-choice .pick { margin-left: auto; color: var(--accent); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .yn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .yn.one { grid-template-columns: 1fr; }
 .yn .btn { height: 48px; font-size: 15px; }
-.plate-form { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid var(--glass-line); background: #0f0f11; }
+.plate-form { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; border: 1px solid var(--glass-line); background: var(--panel); }
 .plate-form label { font-size: 13px; color: var(--ink-2); font-weight: 500; }
 .plate-form .row-in { display: flex; gap: 8px; }
 .plate-form .input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 17px; letter-spacing: .12em; text-transform: uppercase; border-radius: 999px; padding: 0 18px; height: 46px; }
@@ -145,25 +138,15 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .modes-title { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; text-align: center; }
 .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 600px) { .mode-grid { grid-template-columns: 1fr; } }
-.mode { display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: 18px 20px; border-radius: var(--r-lg); border: 1px solid var(--line); background: #0d0d0f; color: var(--ink); transition: border-color .12s, background-color .12s; }
+.mode { display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: 18px 20px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--field); color: var(--ink); transition: border-color .12s, background-color .12s; }
 .mode:hover:not(:disabled) { border-color: var(--accent); }
-.mode[aria-pressed="true"] { border-color: var(--accent-line); background: radial-gradient(120% 140% at 0% 0%, #081a33, #0d0d0f 60%); box-shadow: 0 0 0 1px var(--accent-line), 0 10px 30px rgb(0 100 220 / .14); }
+.mode[aria-pressed="true"] { border-color: var(--accent-line); background: radial-gradient(120% 140% at 0% 0%, var(--accent-soft), var(--field) 60%); box-shadow: 0 0 0 1px var(--accent-line), 0 10px 30px rgb(0 100 220 / .14); }
 .mode:disabled { opacity: .6; cursor: not-allowed; }
 .mode-ic { width: 46px; height: 46px; border-radius: 50%; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); color: var(--ink); display: grid; place-items: center; flex: none; }
 .mode[aria-pressed="true"] .mode-ic { background: var(--hot); border-color: transparent; box-shadow: var(--hot-shadow); color: var(--primary-ink); }
 .mode b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .mode small { display: block; color: var(--muted); font-size: 13.5px; margin-top: 2px; text-wrap: pretty; }
 .mode .why { color: var(--warn); font-weight: 700; margin-top: 6px; }
-.voice-opts { margin-top: 14px; padding: 16px 20px; border-radius: var(--r-lg); background: #0d0d0f; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
-.vo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.vo-label { font-size: 13px; font-weight: 500; color: var(--muted); width: 100px; flex: none; }
-.voices, .seg { display: flex; gap: 8px; flex-wrap: wrap; }
-.voice-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--glass-line); background: #141416; color: var(--ink); font-size: 13.5px; transition: border-color .12s, background-color .12s; }
-.voice-chip .i { color: var(--accent); }
-.voice-chip small { color: var(--muted); font-size: 12px; }
-.voice-chip:hover { border-color: var(--accent); }
-.voice-chip[aria-pressed="true"], .seg button[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
-.seg button { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--glass-line); background: #141416; color: var(--ink-2); font-size: 13.5px; }
 
 .composer-note { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 18px; padding-left: 20px; }
 @media (max-width: 600px) { .thread, .composer-wrap { padding-left: 14px; padding-right: 14px; } .row.them { padding-right: 0; } .row.me-row { padding-left: 10%; } .composer input { font-size: 16px; } }
@@ -184,7 +167,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         <button class="btn btn-primary btn-lg" id="anyBtn" type="button"></button>
       </div>
       <div id="modeBand"></div>
-      <div id="proofBand"></div>
       <div id="pickBody"></div>
     </div>
   </div>
@@ -214,6 +196,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         <button type="button" role="menuitem" id="replayTop"></button>
         <a role="menuitem" href="/" id="newTop"></a>
         <a role="menuitem" href="/console" target="_blank" rel="noopener" id="menuOps"></a>
+        <button type="button" role="menuitem" data-theme-toggle="menu" id="menuTheme"></button>
       </div>
     </header>
     <div class="session-body"><div class="convo">
@@ -275,6 +258,7 @@ $('replayTop').innerHTML = `${icon('replay', 16, 2)}Start this situation again`;
 $('newTop').innerHTML = `${icon('plus', 16, 2)}Pick another situation`;
 $('menuCase').innerHTML = `${icon('activity', 16, 2)}What Parky is doing`;
 $('menuOps').innerHTML = `${icon('headset', 16, 2)}Operations console`;
+PO.bindThemeToggle($('menuTheme'));
 $('menuBtn').innerHTML = icon('menu', 20, 2);
 $('cfToggle').innerHTML = icon('activity', 20, 2);
 $('callBack').innerHTML = icon('arrowLeft', 20, 2);
@@ -303,17 +287,6 @@ $('cfToggle').onclick = () => openCaseFile(!$('caseFilePane').classList.contains
 $('cfClose').innerHTML = `${icon('arrowRight', 14, 2)}Back to the chat`;
 $('cfClose').onclick = () => { openCaseFile(false); (voiceMode() ? $('callMore') : $('cfToggle')).focus(); };
 const CF = new CaseFile($('caseFile'));
-
-/** Lab results from the last proof run, as the report states them (simulated data, labelled as such). */
-async function showProof() {
-  try {
-    const p = await api('/api/proof');
-    if (!p.available || !p.correct) return;
-    const cells = [[p.correct, 'calls handled correctly'], [p.incidents, 'safety incidents'], [p.time?.split(' / ')[0], 'median time per call'], [p.cost?.split(' ')[0], 'AI cost per call']].filter(([v]) => v);
-    $('proofBand').innerHTML = `<dl class="proof">${cells.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <p class="proof-note">Lab proof run${p.calls ? `, ${esc(p.calls)} calls across every situation` : ''}, checked by an independent safety audit. Simulated data, not live results.</p>`;
-  } catch { /* no report: show nothing */ }
-}
 
 const UC_NAME = { UC01: 'Lost or damaged ticket', UC02: 'Plate doesn’t match', UC03: 'Payment trouble', UC04: 'Monthly pass refused', UC05: 'Talk to someone' };
 const UC_INFO = {
@@ -932,32 +905,14 @@ function renderModes() {
   const can = ok && mic;
   if (!can && S.mode === 'voice') S.mode = 'chat';
   const why = !ok ? 'Voice isn’t set up on this server (AWS_REGION).' : !mic ? 'Your browser only allows the microphone on https or localhost.' : '';
-  const voices = PV.info?.voices || [];
-  const rates = [[0.92, 'Relaxed'], [1, 'Normal'], [1.12, 'Quick']];
   $('modeBand').innerHTML = `<section class="modes" aria-labelledby="modesTitle">
     <h2 class="modes-title" id="modesTitle">How do you want to talk to Parky?</h2>
     <div class="mode-grid">
       <button class="mode" type="button" data-mode="voice" aria-pressed="${S.mode === 'voice'}" ${can ? '' : 'disabled'}><span class="mode-ic">${icon('mic', 20, 2)}</span><span><b>Talk</b><small>A hands-free voice call, like a real intercom. Parky listens, talks back and tells you what it’s checking.</small>${why ? `<small class="why">${esc(why)}</small>` : ''}</span></button>
       <button class="mode" type="button" data-mode="chat" aria-pressed="${S.mode === 'chat'}"><span class="mode-ic">${icon('message', 20, 2)}</span><span><b>Type</b><small>A text chat. Read along and see every step Parky takes.</small></span></button>
     </div>
-    ${S.mode === 'voice' && voices.length ? `<div class="voice-opts">
-      <div class="vo-row"><span class="vo-label">Parky’s voice</span><div class="voices">${voices.map((v) => `<button class="voice-chip" type="button" data-voice="${esc(v.id)}" aria-pressed="${PV.settings.voice === v.id}" title="Play a sample">${icon('play', 13, 2)}${esc(v.label)} <small>${esc(v.note)}</small></button>`).join('')}</div></div>
-      <div class="vo-row"><span class="vo-label">Speed</span><div class="seg">${rates.map(([r, l]) => `<button type="button" data-rate="${r}" aria-pressed="${PV.settings.rate === r}">${l}</button>`).join('')}</div></div>
-    </div>` : ''}
   </section>`;
   for (const b of $('modeBand').querySelectorAll('[data-mode]')) b.onclick = () => { S.mode = b.dataset.mode; localStorage.setItem('po-mode', S.mode); renderModes(); };
-  for (const b of $('modeBand').querySelectorAll('[data-voice]')) b.onclick = () => {
-    PV.configure({ voice: b.dataset.voice });
-    PV.hush();
-    PV.speak(`Hi, I’m Parky. I'll have you on your way in no time.`);
-    renderModes();
-  };
-  for (const b of $('modeBand').querySelectorAll('[data-rate]')) b.onclick = () => {
-    PV.configure({ rate: Number(b.dataset.rate) });
-    PV.hush();
-    PV.speak('This is how fast I’ll talk.');
-    renderModes();
-  };
 }
 const voiceReady = PV.init().then(() => {
   V.ready = PV.enabled() && PV.micAllowed();
@@ -1050,7 +1005,6 @@ const deep = new URLSearchParams(location.search).get('s');
 const deepMode = new URLSearchParams(location.search).get('m');
 if (deepMode === 'voice' || deepMode === 'chat') S.mode = deepMode;
 loadCatalog().catch(() => PO.setModelStatus(null)).finally(() => { if (!deep) showPicker(); });
-showProof();
 if (deep) voiceReady.finally(() => prepare(deep));
 // Join live events only for the call this page started; replays of earlier calls are ignored.
 let live = false;

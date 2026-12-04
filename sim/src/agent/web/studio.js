@@ -18,8 +18,12 @@
     return { ctx, w, h };
   }
 
-  // Colour ramp over the sphere/waves: violet -> magenta -> hot pink -> orange.
-  const STOPS = [[0, [10, 30, 110]], [0.35, [0, 70, 180]], [0.6, [0, 100, 220]], [0.82, [70, 150, 255]], [1, [180, 215, 255]]];
+  // Colour ramp over the sphere/waves: deep navy -> brand blue -> pale blue (dark page).
+  // On a light page additive blending washes out, so a darker ramp is drawn normally.
+  const DARK_STOPS = [[0, [10, 30, 110]], [0.35, [0, 70, 180]], [0.6, [0, 100, 220]], [0.82, [70, 150, 255]], [1, [180, 215, 255]]];
+  const LIGHT_STOPS = [[0, [120, 170, 240]], [0.35, [70, 140, 240]], [0.6, [30, 120, 235]], [0.82, [110, 170, 250]], [1, [175, 210, 255]]];
+  const isLight = () => document.documentElement.dataset.theme === 'light';
+  let STOPS = DARK_STOPS;
   function ramp(t) {
     t = Math.max(0, Math.min(1, t));
     for (let i = 1; i < STOPS.length; i++) {
@@ -48,10 +52,11 @@
     const rotY = t * (0.22 + energy * 0.5), tilt = 0.42;
     const cyT = Math.cos(tilt), syT = Math.sin(tilt);
     const amp = 0.11 + energy * 0.08;
-    ctx.globalCompositeOperation = 'lighter';
+    STOPS = isLight() ? LIGHT_STOPS : DARK_STOPS;
+    ctx.globalCompositeOperation = isLight() ? 'source-over' : 'lighter';
     // soft inner glow
     const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25);
-    g.addColorStop(0, 'rgba(0,60,140,0.22)');
+    g.addColorStop(0, isLight() ? 'rgba(0,100,220,0.05)' : 'rgba(0,60,140,0.22)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
@@ -70,7 +75,7 @@
       const rim = 1 - Math.abs(z) / r; // edges glow brighter, like the reference
       const front = z > 0 ? 1 : 0.3;
       const col = ramp(0.5 + 0.42 * (x * 0.6 - y * 0.55) + 0.08 * Math.sin(t * 0.5));
-      const a = Math.min(1, (0.3 + rim * 0.55) * front + 0.05);
+      const a = Math.min(1, (0.3 + rim * 0.55) * front + 0.05) * (isLight() ? 0.7 : 1);
       ctx.fillStyle = `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${a.toFixed(3)})`;
       const s = (1 + rim * 0.9) * p;
       ctx.fillRect(sx, sy, s, s);
@@ -83,11 +88,12 @@
   function drawWaves(c, t, energy) {
     const { ctx, w, h } = c;
     ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'lighter';
+    const light = isLight();
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
     const cy = h * 0.5;
     const grad = ctx.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, 'rgba(190,215,255,0.55)');
-    grad.addColorStop(0.3, 'rgba(230,240,255,0.7)');
+    grad.addColorStop(0, light ? 'rgba(90,150,240,0.55)' : 'rgba(190,215,255,0.55)');
+    grad.addColorStop(0.3, light ? 'rgba(40,110,220,0.7)' : 'rgba(230,240,255,0.7)');
     grad.addColorStop(0.55, 'rgba(0,100,220,0.85)');
     grad.addColorStop(0.8, 'rgba(60,140,255,0.8)');
     grad.addColorStop(1, 'rgba(120,180,255,0.5)');

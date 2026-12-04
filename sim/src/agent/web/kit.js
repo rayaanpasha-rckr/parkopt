@@ -109,9 +109,32 @@
   }
 
   // ------------------------------------------------------------ navigation
-  // One look everywhere (the dark "Parky studio" theme in theme.css): no light/dark switch.
-  document.documentElement.dataset.theme = 'dark';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#000000');
+  // Light or dark: the user's choice (saved), else the system setting.
+  const THEME_KEY = 'po-theme';
+  function getTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f5f6f8' : '#000000');
+    for (const b of document.querySelectorAll('[data-theme-toggle]')) paintThemeBtn(b);
+    window.dispatchEvent(new CustomEvent('po-theme', { detail: theme }));
+  }
+  function setTheme(theme) { localStorage.setItem(THEME_KEY, theme); applyTheme(theme); }
+  function toggleTheme() { setTheme(getTheme() === 'light' ? 'dark' : 'light'); }
+  /** A button (or menu item) that flips the theme; it shows what it switches to. */
+  function paintThemeBtn(b) {
+    const next = getTheme() === 'light' ? 'dark' : 'light';
+    const label = next === 'light' ? 'Switch to light mode' : 'Switch to dark mode';
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    b.innerHTML = b.dataset.themeToggle === 'menu' ? `${icon(next === 'light' ? 'sun' : 'moon', 16, 2)}${next === 'light' ? 'Light mode' : 'Dark mode'}` : icon(next === 'light' ? 'sun' : 'moon', 18, 2);
+  }
+  function bindThemeToggle(b) { paintThemeBtn(b); b.addEventListener('click', toggleTheme); }
+  applyTheme(getTheme());
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (!localStorage.getItem(THEME_KEY)) applyTheme(getTheme()); });
   /** Parky's four-point star, the brand mark. */
   const spark = (s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="spg${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc8ff"/><stop offset=".55" stop-color="#2f86f0"/><stop offset="1" stop-color="#0064dc"/></linearGradient></defs><path fill="url(#spg${s})" d="M12 1c.6 5.6 3.4 8.4 11 11-7.6 2.6-10.4 5.4-11 11-.6-5.6-3.4-8.4-11-11 7.6-2.6 10.4-5.4 11-11Z"/></svg>`;
 
@@ -124,7 +147,9 @@
       <nav class="tabs nav-end" aria-label="Sections">
         <a class="tab" href="/" ${active === 'sim' ? 'aria-current="page"' : ''}>Simulator</a>
         <a class="tab" href="/console" ${active === 'ops' ? 'aria-current="page"' : ''}>Operations</a>
-      </nav>`;
+      </nav>
+      <button class="glass-btn theme-btn" type="button" data-theme-toggle id="themeBtn"></button>`;
+    bindThemeToggle($('themeBtn'));
   }
 
   function setModelStatus(info) {
@@ -453,5 +478,5 @@
     return 'This needs a person to sort out.';
   }
 
-  window.PO = { spark, icon, $, esc, money, plate, clock, words, cap, laneName, roleName, parse, plural, api, toast, mountNav, setModelStatus, Timeline, outcome, stepInfo, argsLine, gateBadge };
+  window.PO = { spark, icon, $, esc, money, plate, clock, words, cap, laneName, roleName, parse, plural, api, toast, mountNav, setModelStatus, getTheme, setTheme, toggleTheme, bindThemeToggle, Timeline, outcome, stepInfo, argsLine, gateBadge };
 })();
